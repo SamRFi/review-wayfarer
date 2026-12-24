@@ -47,7 +47,9 @@ nav h2:not(:first-child) { margin-top: 1.4rem; }
 .jbtn .n { width: 1.6em; height: 1.6em; border: 1.3px solid var(--accent); color: var(--accent); border-radius: 50%; display: grid; place-items: center; font-size: .82em; font-weight: 700; }
 .jbtn.whatif .n { border-color: var(--warn-edge); color: var(--warn); }
 .jbtn small { display: block; color: var(--muted); }
+.jbtn small.ask { color: var(--warn); font-weight: 600; }
 .jbtn.on { background: var(--panel); border-color: var(--line); }
+.brief { margin: 0 .5rem 1.2rem; font-size: .9rem; line-height: 1.45; color: var(--muted); } .brief b { display: block; color: var(--ink); }
 .fbtn { display: block; width: 100%; text-align: left; border-color: transparent; background: none; padding: .3rem .5rem; font-size: .86rem; line-height: 1.35; }
 .fbtn.on { font-weight: 400; }
 .fbtn small { color: var(--muted); display: block; }
@@ -90,6 +92,7 @@ main { overflow: auto; scrollbar-gutter: stable; padding: 1rem 1.3rem 4rem; }
 .dots button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
 .dots button.seen:not(.on) { background: var(--accent-soft); }
 .dots button.risky:not(.on) { border-color: var(--warn-edge); box-shadow: 0 0 0 1px var(--warn-edge); } .dots button.risky.on { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--warn-edge); }
+.dots button.fresh { position: relative; } .dots button.fresh::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--k-two); border: 1.5px solid var(--bg); }
 .steps .hint { color: var(--muted); font-size: .84rem; margin-left: auto; }
 
 .pair { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(0, 8fr); gap: 1.1rem; align-items: start; }
@@ -134,7 +137,7 @@ main { overflow: auto; scrollbar-gutter: stable; padding: 1rem 1.3rem 4rem; }
 
 .decide { margin-top: 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; max-width: 760px; }
 .decide h3 { margin: 0 0 .6rem; font-size: 1.05rem; }
-.decide .opened { margin: -.35rem 0 .7rem; color: var(--muted); font-size: .92rem; }
+.decide .unseen { margin: -.2rem 0 .7rem; font-size: .92rem; }
 .opts { display: flex; flex-wrap: wrap; gap: .5rem; } .opts.tall { flex-direction: column; }
 .opts.tall button { text-align: left; } .opts small { display: block; color: var(--muted); font-weight: 400; }
 .decide textarea { width: 100%; margin-top: .7rem; min-height: 3em; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
@@ -179,6 +182,7 @@ main { overflow: auto; scrollbar-gutter: stable; padding: 1rem 1.3rem 4rem; }
 .quiet { opacity: .75; } .nobefore { flex: 0 1 260px; font-size: .88rem; }
 .backto { margin-bottom: .8rem; border-color: var(--accent); }
 .reopened { color: var(--warn); margin: 0 0 .7rem; }
+.news { background: var(--panel); border: 1px solid var(--k-two); border-radius: 10px; padding: .7rem .9rem; margin-bottom: .9rem; max-width: 900px; } .news p { margin: .25rem 0 0; }
 .also { font-size: .88rem; margin-top: .4rem; } .also .link { font-size: .88rem; } .also span { color: var(--muted); } .also .cb { margin: .4rem 0 .8rem; }
 details.ship code { overflow-wrap: anywhere; } details.ship p { overflow-wrap: anywhere; }
 .sr .go > span { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; line-height: 1.3; }
@@ -213,6 +217,9 @@ const stepsAt = (j, lane) => byId[j].lanes[lane].steps;
 const exists = ([j, lane, i]) => !!(byId[j] && byId[j].lanes[lane] && stepsAt(j, lane)[i]);
 const startOf = j => [j, lanesOf(byId[j])[0], 0];
 const here = () => [S.j, S.lane, S.i];
+const stepAt = ([j, lane, i]) => stepsAt(j, lane)[i];
+const placesOf = j => lanesOf(j).flatMap(lane => j.lanes[lane].steps.map((_, i) => [j.id, lane, i]));
+const stepName = ([, lane, i]) => `step ${i + 1}${lane === "before" ? " (before)" : ""}`;
 const nameOf = ([j, lane, i]) => `journey ${byId[j].num}, step ${i + 1}${lane === "before" ? " (before)" : ""}`;
 const nameWithTitle = place => `${nameOf(place)}: ${stepsAt(place[0], place[1])[place[2]].title}`;
 
@@ -232,13 +239,13 @@ function go(place) {
   const sameLane = !S.file && S.j === place[0] && S.lane === place[1] && $(".stage");
   [S.j, S.lane, S.i] = place;
   S.file = null; S.at[S.j] = [S.lane, S.i];
-  const seen = seenKey(S.j, S.lane);
-  S.seen[seen] = [...new Set([...(S.seen[seen] || []), S.i])];
+  S.seen[S.j] = [...new Set([...(S.seen[S.j] || []), stepAt(place).key])];
   pinned = null; showOld = false; closePop(); save(); drawNav();
   if (!sameLane) { drawJourney(); $("#main").scrollTop = 0; }
   drawStep();
 }
-const seenKey = (j, lane) => `${j}.${byId[j].rev}.${lane}`;
+/* A step keeps its key for as long as it reads the same. So after a correction only the steps that changed are new again. */
+const wasOpened = place => (S.seen[place[0]] || []).includes(stepAt(place).key);
 /* from the list on the left: continue where you were in that journey */
 function visit(j) {
   const place = [j, ...(S.at[j] || [])];
@@ -289,22 +296,33 @@ const count = (n, one, many = one + "s") => `${n.toLocaleString("en")} ${n === 1
 
 /* ---- the list on the left ---- */
 function decisionOf(j) {
-  const d = S.dec[j.id], option = d && j.options.find(o => o.id === d.o);
-  return option ? { option, reopened: d.rev !== j.rev } : null;
+  const d = S.dec[j.id], option = d && j.options.find(o => o.id === d.o), reopened = !!d && d.rev !== j.rev;
+  if (!option && !reopened) return null;
+  return { option, reopened, rev: d.rev, steps: d.steps, label: option ? option.label : d.label || "an option that no longer exists" };
 }
+const isDecided = j => { const d = decisionOf(j); return !!d && !d.reopened; };
 function statusOf(j) {
   const d = decisionOf(j), at = S.at[j.id];
-  if (d) return d.reopened ? "↺ Changed since you decided" : plain(d.option.label);
+  if (d) return d.reopened ? "↺ Changed since you decided" : plain(d.label);
   return at && (S.file || j.id !== S.j) && exists([j.id, ...at]) ? `You were at step ${at[1] + 1}${at[0] === "before" ? " (before)" : ""}` : "Not decided yet";
+}
+const listed = parts => parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+/* Where your attention is needed. A journey without a mark still waits for your yes: silence is never a decision. */
+function brief() {
+  const waiting = journeys.filter(j => !isDecided(j)), choices = waiting.filter(j => j.choice), others = waiting.length - choices.length;
+  if (!waiting.length) return "<b>Everything is decided.</b>You can copy your decisions for chat.";
+  const rest = others ? `${choices.length ? `The other ${others === 1 ? "one is" : `${others} are`} there to understand, and` : count(others, "journey")} still ${others === 1 ? "waits" : "wait"} for your yes.` : "";
+  if (choices.length) return `<b>${choices.length === 1 ? "Journey" : "Journeys"} ${listed(choices.map(j => j.num))} ${choices.length === 1 ? "needs" : "need"} your judgement.</b>${rest}`;
+  return `<b>${journeys.some(j => j.choice) ? "Your choices are made." : "No hard choice in here, as far as this review can see."}</b>${rest}`;
 }
 function drawNav() {
   const row = j => `<button class="jbtn ${j.whatif ? "whatif" : ""} ${!S.file && S.j === j.id ? "on" : ""}" data-visit="${j.id}">
-    <span class="n">${j.num}</span><span>${j.title}<small>${statusOf(j)}</small></span></button>`;
+    <span class="n">${j.num}</span><span>${j.title}${j.choice && !isDecided(j) ? `<small class="ask">Needs your judgement</small>` : ""}<small>${statusOf(j)}</small></span></button>`;
   const section = (title, body) => body ? `<h2>${title}</h2>${body}` : "";
   const info = (title, body) => `<details class="ship"><summary>${title}</summary>${body}</details>`;
   const reasons = {};
   DATA.unrelated.forEach(u => (reasons[u.reason] = reasons[u.reason] || []).push(u.pattern));
-  $("#nav").innerHTML =
+  $("#nav").innerHTML = `<p class="brief">${brief()}</p>` +
     section("The story", journeys.filter(j => !j.whatif).map(row).join("")) +
     section("What if…", journeys.filter(j => j.whatif).map(row).join("")) +
     section("All changed files", DATA.files.map(f => `<button class="fbtn ${S.file === f.key ? "on" : ""}" data-file="${f.key}">${breakable(f.path.split("/").pop())}<small>${count(f.changed, "changed line")}</small></button>`).join("")) +
@@ -329,6 +347,7 @@ function drawJourney() {
   $("#main").innerHTML = `
     <div id="backto"></div>
     <div class="jhead"><div><h2>${j.title}</h2><p>${j.intro}</p></div>${versions}</div>
+    <div id="news"></div>
     <div class="stage" style="height:${HEAD + tallest * ROW + 6}px">
       ${lane.columns.map((c, i) => `<div class="scol" style="left:${i * width}%;width:${width}%"><b>${c.name}</b><span title="${esc(c.real || "")}">${esc(c.real || "")}</span></div>`).join("")}
       ${Object.entries(j.cast).map(([id, c]) => `<div class="card hidden k-${c.slot}" data-card="${id}" data-k="${c.colour}"><div class="l1"></div><div class="l2"></div></div>`).join("")}
@@ -369,13 +388,14 @@ function drawStage(j, lane, step) {
 const MARK = { seen: "✓", counted: "✓", read: "○", unsure: "?" };
 function drawStep() {
   const j = byId[S.j], lane = j.lanes[S.lane], s = lane.steps[S.i];
-  const last = S.i === lane.steps.length - 1, end = last && S.lane === "now", seen = S.seen[seenKey(S.j, S.lane)] || [];
+  const last = S.i === lane.steps.length - 1, end = last && S.lane === "now";
   drawStage(j, lane, s);
-  each(".dots button", (b, i) => b.className = [i === S.i && "on", seen.includes(i) && "seen", lane.steps[i].risk && lane.steps[i].risk.lvl === "warn" && "risky"].filter(Boolean).join(" "));
+  drawDots(j);
   $("#prev").disabled = S.i === 0 && S.lane === lanesOf(j)[0];
   $("#nextb").textContent = !last ? "Next →" : !end ? "See it now →" : S.back.length ? `Back to ${backLabel()} →` : "Next journey →";
   $("#nextb").disabled = end && !S.back.length && !following();
   $("#backto").innerHTML = S.back.length ? `<button class="backto" data-goback>← Back to ${backLabel()}</button>` : "";
+  drawNews(j);
   if (end) drawDecision(); else $("#decide").innerHTML = "";
 
   const r = s.risk;
@@ -486,30 +506,48 @@ function wireColours() {
 }
 
 /* ---- decisions ---- */
-/* How much of a journey was opened, before and now together. A new revision starts from zero again. */
-function openedOf(j) {
-  const steps = lanesOf(j).flatMap(lane => j.lanes[lane].steps.map((_, i) => (S.seen[seenKey(j.id, lane)] || []).includes(i)));
-  return { opened: steps.filter(Boolean).length, all: steps.length };
+function drawDots(j) {
+  const fresh = freshSteps(j).map(String);
+  each(".dots button", (b, i) => {
+    const place = [S.j, S.lane, i];
+    b.className = [i === S.i && "on", wasOpened(place) && "seen", isRisky(place) && "risky", fresh.includes(String(place)) && "fresh"].filter(Boolean).join(" ");
+  });
 }
-function openedText(j) {
-  const { opened, all } = openedOf(j);
-  return opened === all ? "You opened every step." : `You opened ${opened} of ${all} steps${lanesOf(j).length > 1 ? ", before and now together" : ""}.`;
+const isRisky = place => { const { risk } = stepAt(place); return !!risk && risk.lvl === "warn"; };
+/* After a reopened decision: the steps that read differently from when you decided. Nothing else needs a second walk. */
+function freshSteps(j) {
+  const d = decisionOf(j);
+  return d && d.reopened && d.steps ? placesOf(j).filter(place => !d.steps.includes(stepAt(place).key)) : [];
+}
+function drawNews(j) {
+  const d = decisionOf(j);
+  if (!d || !d.reopened) return $("#news").innerHTML = "";
+  const became = Object.entries(j.changes).filter(([rev]) => +rev > d.rev).map(([, text]) => `<p>${text}</p>`).join(""), fresh = freshSteps(j);
+  const where = fresh.length ? `<p>New or different: ${listed(fresh.map(place => `<button class="link" data-goto='${JSON.stringify(place)}'>${stepName(place)}</button>`))}.</p>`
+    : d.steps ? "<p>No step is new or different.</p>" : "";
+  $("#news").innerHTML = `<div class="news"><b>↺ Changed since you chose “${d.label}”</b>${became}${where}</div>`;
+}
+/* The page points at a risk you'd otherwise miss. How far you walked is only a number, so that goes along to chat. */
+function unseenRisks(j) {
+  const risks = placesOf(j).filter(place => isRisky(place) && !wasOpened(place));
+  if (!risks.length) return "";
+  return `<p class="unseen">${risks.length === 1 ? "There's a risk" : "There are risks"} you haven't seen yet, in ${listed(risks.map(place => `<button class="link" data-jump='${JSON.stringify(place)}'>${stepName(place)}</button>`))}.</p>`;
 }
 function drawDecision() {
   const j = byId[S.j], d = decisionOf(j), tall = j.options.some(o => o.hint), on = o => d && !d.reopened && d.option === o;
-  $("#decide").innerHTML = `<div class="decide"><h3>${j.question}</h3><p class="opened">${openedText(j)}</p>
-    ${d && d.reopened ? `<p class="reopened">↺ You chose “${d.option.label}”, but this part changed since then. Please decide again.</p>` : ""}
+  $("#decide").innerHTML = `<div class="decide"><h3>${j.question}</h3>${unseenRisks(j)}
+    ${d && d.reopened ? `<p class="reopened">↺ You chose “${d.label}” before this changed. Please decide again.</p>` : ""}
     <div class="opts ${tall ? "tall" : ""}">${j.options.map(o => `<button data-o="${o.id}" class="${on(o) ? "on" : ""}" aria-pressed="${!!on(o)}">${o.label}${o.hint ? `<small>${o.hint}</small>` : ""}</button>`).join("")}</div>
     <textarea placeholder="A note for chat (optional)" aria-label="Note">${esc(S.note[j.id] || "")}</textarea></div>`;
   each("[data-o]", (b, i) => b.onclick = () => {
-    if (on(j.options[i])) delete S.dec[j.id]; else S.dec[j.id] = { o: b.dataset.o, rev: j.rev };
-    save(); drawDecision(); drawNav();
+    if (on(j.options[i])) delete S.dec[j.id]; else S.dec[j.id] = { o: b.dataset.o, label: j.options[i].label, rev: j.rev, steps: placesOf(j).map(place => stepAt(place).key) };
+    save(); drawDots(j); drawNews(j); drawDecision(); drawNav();
   });
   $("#decide textarea").oninput = e => { S.note[j.id] = e.target.value; save(); };
 }
 function decisionsText() {
-  const line = j => { const d = decisionOf(j), { opened, all } = openedOf(j), text = html => new DOMParser().parseFromString(html, "text/html").body.textContent;
-    return `${j.num}. ${text(j.title)}: ${!d ? "not decided yet" : d.reopened ? "reopened, not decided again" : text(d.option.label)} (opened ${opened} of ${count(all, "step")})${S.note[j.id] ? `\n   Note: ${S.note[j.id]}` : ""}`; };
+  const line = j => { const d = decisionOf(j), places = placesOf(j), text = html => new DOMParser().parseFromString(html, "text/html").body.textContent;
+    return `${j.num}. ${text(j.title)}: ${!d ? "not decided yet" : d.reopened ? "reopened, not decided again" : text(d.label)} (opened ${places.filter(wasOpened).length} of ${count(places.length, "step")})${S.note[j.id] ? `\n   Note: ${S.note[j.id]}` : ""}`; };
   return `Review ${meta.id}: decisions (diff ${meta.fingerprint.slice(0, 12)})\n${journeys.map(line).join("\n")}`;
 }
 
@@ -693,6 +731,7 @@ const CLICKS = {
   story: () => go(here()),
   visit: e => visit(e.dataset.visit),
   jump: e => jump(JSON.parse(e.dataset.jump)),
+  goto: e => go(JSON.parse(e.dataset.goto)),
   ask: () => copy(questionText(trail.at(-1)), "Copied. Paste it in chat and add your question."),
   copy: e => { const block = e.closest(".cb"); copy(snippet(block, [...block.querySelectorAll(".cl")]), "Copied with file and line numbers"); },
   fileAt: e => openFile(sources[e.dataset.fileAt.split(":")[0]].key, e.dataset.fileAt),

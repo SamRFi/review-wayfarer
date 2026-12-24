@@ -30,6 +30,10 @@ have to take on trust. A story is easier to reason about, as long as it stays ti
   it. The build script works this out, so it costs no AI tokens.
 - **Risks stand where they bite.** "What if…" journeys play out what could go wrong. Each one
   starts from the step where it could happen, and one click brings you back.
+- **Your attention goes where it's needed.** The agent finds out itself what it can find out,
+  and the page names the journeys that hold a real choice. The others still wait for your yes.
+- **No second full walk.** When something changed after you decided, the page says what, and
+  marks the steps that are new or different.
 - **Honest evidence.** Every step says whether it was seen running, counted, only read in
   the code, or not checked.
 - **Nothing is silently skipped.** The build refuses a page if a changed line isn't shown,
@@ -46,9 +50,10 @@ have to take on trust. A story is easier to reason about, as long as it stays ti
 3. Something unclear? Click the name, or choose **Ask in chat**: the page copies a question
    that tells the agent exactly where you are. The answer comes in chat; if the story was
    wrong or incomplete, the agent corrects the page too.
-4. Decide per journey. The page tells you how many of its steps you opened, as a gentle
-   reminder. **Copy decisions for chat** sends both back to the agent. After a requested change, the
-   journeys it touches get a new revision and show "↺ Changed since you decided".
+4. Decide per journey. If it holds a risk you haven't seen, the page points at it. **Copy
+   decisions for chat** sends your decisions back to the agent, with how many steps you opened. After
+   a requested change, the journeys it touches get a new revision and show "↺ Changed since you
+   decided", with what became different.
 5. Commit-ready means: `--check` is up to date, every journey is decided, and verification
    ran (or its limits were accepted).
 

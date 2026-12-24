@@ -8,6 +8,7 @@ Refuses (exit 1) when the review would silently miss or misstate something:
   - a changed file that is neither reviewed nor listed as unrelated
   - a coloured phrase that points at code that isn't there
   - a step that uses a card, column, colour or line that doesn't exist
+  - a journey with a new revision that doesn't say what became different
 --check also reports STALE when the code changed after the page was built.
 """
 import argparse
@@ -71,7 +72,7 @@ def freshness(out_path, current):
     built = re.search(r'"fingerprint": "([0-9a-f]+)"', out_path.read_text(encoding="utf-8")) if out_path.exists() else None
     if not built: return None, "NOT BUILT: no review.html yet"
     if built.group(1) != current:
-        return None, "STALE: the code changed after the page was built. Update the affected journeys, bump their 'rev', rebuild."
+        return None, "STALE: the code changed after the page was built. Update the affected journeys, bump their 'rev', say what became different, rebuild."
     return "UP TO DATE: the page matches the current code.", None
 
 

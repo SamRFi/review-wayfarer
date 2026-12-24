@@ -66,6 +66,18 @@ class ReviewPage(unittest.TestCase):
         self.assertEqual(method["out"]["tests"], 1)
         return [place[:2] for place in method["out"]["places"]]
 
+    def step_keys(self):
+        output = self.run_build()
+        self.assertEqual(self.exit_code, 0, output)
+        return [step["key"] for journey in self.page_data()["journeys"] for lane in journey["lanes"].values() for step in lane["steps"]]
+
+    def change_calculator(self, change):
+        """Changes the reviewed code for one test; the original comes back afterwards."""
+        calculator = self.repo / "src/InvoiceCalculator.cs"
+        original = calculator.read_bytes()
+        self.addCleanup(calculator.write_bytes, original)
+        calculator.write_bytes(change(original))
+
     def step(self, journey, lane, number):
         return self.content["journeys"][journey][lane]["steps"][number - 1]
 
@@ -130,14 +142,46 @@ class ReviewPage(unittest.TestCase):
         self.step(1, "now", 1)["risk"]["play"] = link                              # leading to itself doesn't help the reader
         self.assert_refused("journey 2: no step in the story leads to this what-if")
 
+    def test_a_new_revision_says_what_became_different(self):
+        self.content["journeys"][0]["rev"] = 3
+        self.content["journeys"][0]["changes"] = {"3": "The printer now uses the same rule."}
+        self.assert_refused("journey 1: say what became different in revision 2")
+        self.content["journeys"][0]["changes"]["2"] = "Halves go up now."
+        self.run_build()
+        self.assertEqual(self.page_data()["journeys"][0]["changes"], {"2": "Halves go up now.", "3": "The printer now uses the same rule."})
+
+    def test_a_described_change_always_reopens_the_decision(self):
+        self.content["journeys"][0]["changes"] = {"2": "Halves go up now."}
+        self.assert_refused("'changes' describes revision 2, but 'rev' is 1")
+
+    def test_only_a_step_that_reads_differently_counts_as_changed(self):
+        before = self.step_keys()
+        self.assertEqual(len(set(before)), len(before))
+        self.step(0, "now", 2)["story"] += " That is what the paper says too."
+        after = self.step_keys()
+        self.assertEqual([i for i, (old, new) in enumerate(zip(before, after)) if old != new], [3])
+
+    def test_a_step_whose_code_only_moved_is_still_the_same_step(self):
+        before = self.step_keys()
+        self.change_calculator(lambda code: b"// one more line on top\n" + code)
+        for journey in self.content["journeys"]:
+            for step in journey["now"]["steps"]:
+                for block in step["code"]:
+                    if block["f"] != "C": continue
+                    block["n"] = [line + 1 for line in block["n"]]
+                    block["links"] = [[colour, line + 1, text] for colour, line, text in block.get("links", [])]
+        self.content["rest"].append({"f": "C", "n": [1, 1], "why": "A comment."})
+        self.assertEqual(self.step_keys(), before)
+
+    def test_only_a_journey_with_choices_of_its_own_asks_for_judgement(self):
+        self.run_build()
+        self.assertEqual([j["choice"] for j in self.page_data()["journeys"]], [False, True])
+
     def test_check_tells_when_the_code_moved_on(self):
         self.run_build()
         self.assertIn("UP TO DATE", self.run_build(check=True))
         self.assertEqual(self.exit_code, 0)
-        changed = self.repo / "src/InvoiceCalculator.cs"
-        original = changed.read_bytes()
-        self.addCleanup(changed.write_bytes, original)
-        changed.write_bytes(original.replace(b"var total = 0m;", b"var total = 1m;"))
+        self.change_calculator(lambda code: code.replace(b"var total = 0m;", b"var total = 1m;"))
         self.assertIn("STALE", self.run_build(check=True))
         self.assertEqual(self.exit_code, 1)
 

@@ -3,6 +3,8 @@
 Nothing here judges whether a story is good. It guards what a reader can't see for themselves: that a coloured
 phrase really points at that code, and that no changed line is missing from the review.
 """
+import hashlib
+import json
 import re
 
 PHRASE = re.compile(r"\[\[(\w+)\|(.+?)\]\]")              # [[colour|phrase]]
@@ -64,10 +66,22 @@ class Stories:
         for option in options: self._has(option, f"{where} option", "id", "label")
         return {
             "id": j["id"], "num": str(number), "title": j["title"], "whatif": j.get("whatif", False), "intro": j["intro"],
-            "rev": j.get("rev", 1), "lanes": lanes, "nobefore": j["before"] if isinstance(j["before"], str) else "",
+            "choice": "options" in j,                     # options of its own: a real choice, so the page points it out
+            "rev": j.get("rev", 1), "changes": self._changes(j, where),
+            "lanes": lanes, "nobefore": j["before"] if isinstance(j["before"], str) else "",
             "cast": {card_id: {**card, "slot": self._slot(card.get("colour"))} for card_id, card in j["cast"].items()},
             "question": j.get("question", "Happy with this part?"), "options": options,
         }
+
+    def _changes(self, j, where):
+        """What became different in each revision, for someone who already decided and shouldn't have to search for it."""
+        changes, revisions = j.get("changes", {}), [str(n) for n in range(2, j.get("rev", 1) + 1)]
+        for n in revisions:
+            if not changes.get(n): self.problems.append(f"{where}: say what became different in revision {n}, under 'changes'")
+        for n in changes:
+            if n not in revisions: self.problems.append(f"{where}: 'changes' describes revision {n}, but 'rev' is {j.get('rev', 1)}; "
+                                                        "without the right 'rev' an earlier decision stays closed")
+        return changes
 
     def _check_side_paths(self):
         """A what-if starts from the step where it could happen, so nobody has to find it in the list."""
@@ -82,6 +96,8 @@ class Stories:
         for column in body["columns"]: self._has(column, f"{where} column", "id", "name")
         if not body["steps"]: self.problems.append(f"{where}: no steps")
         steps = [self._step(j, lane, i, s, f"{where} step {i + 1}") for i, s in enumerate(body["steps"])]
+        for step in steps:
+            if step: step["key"] = self._key_of(step, lane, j["cast"], body["end"] if step is steps[-1] else "")
         return {"columns": body["columns"], "end": body["end"], "steps": steps}
 
     def _step(self, j, lane, i, s, where):
@@ -115,6 +131,25 @@ class Stories:
         also = [found for a in s.get("also", []) for found in self._account_for(a, where, "folded", step_id)]
         return {"title": s["title"], "story": s["story"], "precise": s.get("precise", ""), "evidence": s["evidence"], "risk": risk,
                 "code": blocks, "nocode": s.get("nocode", ""), "was": was, "test": test, "also": also, "stage": s["stage"]}
+
+    def _key_of(self, step, lane, cast, end):
+        """The same key for as long as the step reads the same, so the page knows which steps are new to the reader.
+
+        Code counts by its text and not by its line numbers: a step whose code only moved is still the same step.
+        """
+        def reads(part):
+            if not isinstance(part, dict): return part    # a sentence, or nothing
+            if "file" in part:                            # all changes of a whole file
+                return [part["why"]] + [self.versions[src][line - 1] for src, line in sorted(self.changed)
+                                        if src.rpartition(".")[0] == part["file"]]
+            first, lines = part["a"], self.versions[part["src"]][part["a"] - 1:part["b"]]
+            return [lines, part.get("why"), [[a - first, z - first, why] for a, z, why in part.get("folds", [])],
+                    [[line - first, linked] for line, linked in sorted(part.get("links", {}).items())]]
+
+        says = {field: value for field, value in step.items() if field not in ("code", "was", "test", "also")}
+        says["cards"] = [cast.get(card) for card in step["stage"]]
+        code = [[reads(part) for part in step[field]] for field in ("code", "also")] + [reads(step["was"]), reads(step["test"])]
+        return hashlib.sha256(json.dumps([lane, says, code, end], sort_keys=True).encode()).hexdigest()[:12]
 
     def _check_stage(self, j, lane, stage, where):
         columns = [c.get("id") for c in j[lane]["columns"]]

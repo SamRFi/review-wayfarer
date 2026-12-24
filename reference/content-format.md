@@ -45,6 +45,7 @@ One file per review, UTF-8. Texts may contain simple inline HTML (`<b>`, `<i>`, 
   "intro": "A customer buys 3 screws of € 0.335, twice. We follow those two lines to the total.",
   "whatif": true,                                 // optional: listed under "What if…"
   "rev": 2,                                       // optional, default 1; raise it when code or meaning changes: reopens the decision
+  "changes": { "2": "Exactly halfway now goes up, like on the printer." },     // one sentence for every revision after the first
 
   "cast": {                                       // the cards that move
     "l1": { "colour": "line", "what": "Line 1", "l1": "3 × 0.335", "l2": "is 1.005", "indent": true },
@@ -58,6 +59,13 @@ One file per review, UTF-8. Texts may contain simple inline HTML (`<b>`, `<i>`, 
   "options": [ { "id": "fine", "label": "Yes, that's fine", "hint": "Suggested. …" }, { "id": "later", "label": "Decide later" } ]
 }
 ```
+
+A journey with its own `options` is marked "Needs your judgement" in the page. Leave `options` out when there's no real
+choice; the journey then gets accept, change, later and skip, and still waits for a yes.
+
+After a new `rev`, someone who already decided sees the sentences from `changes` they haven't seen yet, and which steps
+are new or different. The build works those steps out from what they say and from the text of their code, so code that
+only moved to other lines doesn't count.
 
 `indent` puts a card slightly to the right, for a part that belongs to the card above it. `real` is the method or table
 behind a column.
@@ -107,4 +115,5 @@ behind a column.
 - a coloured phrase without code, or coloured code without a phrase;
 - a step without evidence, without code or `nocode`, or, when there is an old version, without `was`;
 - a `fold`, `also` or `rest` without a reason;
+- a `rev` above 1 without a sentence in `changes` for every new revision, or the other way round;
 - a what-if that no step in the story leads to (`play` in that step's `risk`).

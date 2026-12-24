@@ -33,10 +33,24 @@ uploaded: the page and its data stay on this machine.
 3. **Build:** `python ~/.claude/skills/review-wayfarer/scripts/build.py <content.json>`. It must exit 0. It refuses a
    changed line nobody tells, a coloured phrase that points at code that isn't there, and an undeclared changed file.
    Fix the content, never the check.
-4. **Hand over in chat, briefly:** the page path, what the change does in one or two sentences, decisions that are
-   waiting, and what verification actually ran (exact commands for what didn't). Don't retell the page.
-5. **Respond to what comes back** (see *What the user pastes*).
-6. **Before calling it commit-ready**, run `build.py <content.json> --check`. It must say `UP TO DATE`, no problems.
+4. **Do your own homework before handing over** (see below), and rebuild with what you found.
+5. **Hand over in chat, briefly:** the page path, what the change does in one or two sentences, which journeys need the
+   user's judgement, and what verification actually ran (exact commands for what didn't). Don't retell the page.
+6. **Respond to what comes back** (see *What the user pastes*).
+7. **Before calling it commit-ready**, run `build.py <content.json> --check`. It must say `UP TO DATE`, no problems.
+
+## Your own homework
+
+The user gets choices, not chores. Before handing over, go through every `unsure`, every risk that says "not checked" and
+every option, and ask: could I find this out myself?
+
+- **Yes:** do it now. Read the other repository, run the test, follow the message to whoever receives it. Then tell the
+  answer in the step, with its evidence.
+- **Yes, but it needs permission or access** (a database, a server, a login): ask for exactly that in chat, as one clear
+  question. Until then the step stays `unsure` and says what is missing.
+- **No, nobody can know this now:** say so in the step, and what each choice means if it turns out one way or the other.
+
+"First check whether…" is therefore never an option in the page. Never hide what you couldn't find out.
 
 ## Finding the journeys
 
@@ -93,8 +107,12 @@ Vue, Python and PowerShell only show where the same name appears.
 ## Decisions
 
 Each journey ends with a question. The default options are accept, change, later and skip. For a real judgement call,
-write your own `question` and `options`: the consequence of each option in `hint`, your suggestion first and marked as
-such.
+write your own `options`, and usually your own `question`: the consequence of each option in `hint`, your suggestion first
+and marked as such.
+
+**Your own options are the signal.** The page marks those journeys with "Needs your judgement" and names them at the top
+of the list, so attention goes where it's needed. Give a journey its own options only when reasonable people could choose
+differently. A journey without the mark is not accepted by itself: it waits for the user's yes like any other.
 
 ## What the user pastes
 
@@ -105,9 +123,11 @@ such.
   - Run `--check` first. If it's stale, say so before anything else.
   - Accepted: acknowledge briefly. "Decide later" and "Skip" are resolved with an exception, never "accepted".
   - A change is requested: diagnose, make the smallest safe change, verify. Then update the journeys it touches and
-    **increment their `rev`**, which reopens those decisions in the page. Rebuild and `--check`.
+    **increment their `rev`**, which reopens those decisions in the page, and say in `changes` what became different, in
+    one plain sentence. The page finds the steps that read differently by itself; the others stay walked. Rebuild and
+    `--check`.
   - "Opened 4 of 9 steps" says how far they walked, not how well. Never hold it against a decision and never ask them to
-    open the rest. Mention it once if an unopened step holds a risk they haven't seen, and never say they reviewed it.
+    open the rest; the page itself points at a risk they haven't seen. Never say they reviewed what they didn't open.
   - A note with a question: answer it in chat; put it in the page if it changes the story.
 - Text about a *lens* or a *node* comes from an old page; answer that in chat.
 
