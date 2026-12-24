@@ -3,11 +3,11 @@
     python build.py <path/to/content.json>           build review.html next to it
     python build.py <path/to/content.json> --check   build nothing; report whether the page is stale
 
-Refuses (exit 1) when the review would silently miss something:
-  - a changed line that no node explains (coverage)
-  - a step or note that points at lines that don't exist (dangling)
-  - a changed file that is neither reviewed nor listed as unrelated (undeclared)
-  - a "Data in motion" step that cites lines that don't exist, or moves a token that isn't there
+Refuses (exit 1) when the review would silently miss or misstate something:
+  - a changed line that no step tells, folds or lists with a reason
+  - a changed file that is neither reviewed nor listed as unrelated
+  - a coloured phrase that points at code that isn't there
+  - a step that uses a card, column, colour or line that doesn't exist
 --check also reports STALE when the code changed after the page was built.
 """
 import argparse
@@ -18,36 +18,39 @@ import json
 import pathlib
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
-import motion
-from diff_source import changed_files, context_lines, describe, diff_lines
+from background import Background
+from diff_source import changed_files, describe, diff_lines, file_version
+from stories import Stories
 
 SCRIPTS = pathlib.Path(__file__).parent
-NODE_W, NODE_H, ROW, COLUMN_X, TOP = 152, 54, 74, (22, 196), 12
-
-DEFAULT_LENSES = [
-    {"id": "flow", "name": "Flow", "levels": ["The main path in tiny steps", "Branches and edge cases", "Exact execution order, including laziness"]},
-    {"id": "risk", "name": "Risk", "levels": ["Main risks and decisions", "Failure scenarios with concrete inputs", "Evidence: what was checked and what would prove it"]},
-    {"id": "syntax", "name": "Syntax", "levels": ["Load-bearing constructs", "Every line", "What the compiler and runtime do"]},
-    {"id": "architecture", "name": "Architecture", "levels": ["Where it sits and why it's split this way", "Responsibilities and dependencies", "Alternatives and trade-offs"]},
-    {"id": "context", "name": "Context", "levels": ["Callers and consumers", "Business rules behind them", "History: why it used to work this way"]},
-]
-
-
-def in_range(r, v):
-    return r is not None and r[0] <= v <= r[1]
+GIT_AT_ONCE = 8                                           # every file needs a few git calls; one by one is slow for big reviews
 
 
 def load_files(content):
-    repo, source = content["repo"], content["source"]
-    files = {}
-    for key, spec in content["files"].items():
-        if spec.get("kind", "diff") == "diff":
-            lines = diff_lines(repo, source, spec["path"], content.get("context_lines", 6))
-        else:
-            lines = context_lines(repo, source, spec["path"], *spec["range"])
-        files[key] = {"path": spec["path"], "kind": spec.get("kind", "diff"), "lines": lines}
-    return files
+    def load(spec):
+        kind = spec.get("kind", "diff")
+        lines = diff_lines(content["repo"], content["source"], spec["path"], content.get("context_lines", 6)) if kind == "diff" else []
+        return {"path": spec["path"], "kind": kind, "lines": lines}
+
+    with ThreadPoolExecutor(GIT_AT_ONCE) as pool:
+        return dict(zip(content["files"], pool.map(load, content["files"].values())))
+
+
+def load_versions(content, files):
+    """Source id ("A.n" now, "A.o" before) -> all lines of that version. Context files only have a now."""
+    wanted = [(f"{key}.{side}", f["path"], version) for key, f in files.items() for side, version in (("n", "new"), ("o", "old"))
+              if not (side == "o" and f["kind"] == "context")]
+    with ThreadPoolExecutor(GIT_AT_ONCE) as pool:
+        found = pool.map(lambda w: file_version(content["repo"], content["source"], w[1], w[2]), wanted)
+        return {src: lines for (src, _, _), lines in zip(wanted, found) if lines is not None}
+
+
+def changed_lines(files):
+    """{(source id, line)}: added lines by their new number, removed lines by their old one."""
+    return {(f"{key}.n", l["n"]) if l["t"] == "add" else (f"{key}.o", l["o"])
+            for key, f in files.items() for l in f["lines"] if l["t"] in ("add", "del")}
 
 
 def fingerprint(source, files):
@@ -56,181 +59,85 @@ def fingerprint(source, files):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def coverage_report(nodes, files):
-    report = []
-    for key, f in files.items():
-        if f["kind"] != "diff":
-            continue
-        changed = [l for l in f["lines"] if l["t"] in ("add", "del")]
-        uncovered = []
-        for l in changed:
-            side, num = ("n", l["n"]) if l["t"] == "add" else ("o", l["o"])
-            if not any(c["f"] == key and in_range(c.get(side), num) for nd in nodes for c in nd["cover"]):
-                uncovered.append(f"{side}{num}")
-        report.append({
-            "f": key, "path": f["path"], "changed": len(changed), "uncovered": uncovered,
-            "binary": any(l["t"] == "hunk" and l["s"].startswith("Binary") for l in f["lines"]),
-            "nodes": sorted({nd["num"] for nd in nodes for c in nd["cover"] if c["f"] == key}),
-        })
-    return report
-
-
-def dangling_references(nodes, files):
-    def hits(spec):
-        if spec["f"] not in files:
-            return False
-        side = "o" if "o" in spec else "n"
-        return any(l["t"] != "hunk" and l.get(side) is not None and in_range(spec[side], l[side])
-                   and (side == "n" or l["t"] == "del") for l in files[spec["f"]]["lines"])
-
-    found = []
-    for nd in nodes:
-        for spec in nd["cover"]:
-            if not hits(spec): found.append(f'{nd["num"]} cover {spec}')
-        for step in nd.get("flow", []):
-            if not hits(step): found.append(f'{nd["num"]} flow step {step}')
-        for lens_id, levels in nd.get("lenses", {}).items():
-            for level, body in levels.items():
-                for spec in body.get("steps", []) + body.get("notes", []):
-                    if not hits(spec): found.append(f'{nd["num"]} {lens_id} L{level} {spec.get("h", spec)}')
-    return found
-
-
 def undeclared_changes(content):
     reviewed = {f["path"] for f in content["files"].values() if f.get("kind", "diff") == "diff"}
     patterns = [u["pattern"] for u in content.get("unrelated", [])]
     return [p for p in changed_files(content["repo"], content["source"])
-            if p not in reviewed and not any(fnmatch.fnmatch(p, pat) for pat in patterns)]
+            if p not in reviewed and not any(fnmatch.fnmatch(p, pattern) for pattern in patterns)]
 
 
-def place_of(node):
-    """main: the flow in column 1 · side: supports a node from column 2 · proof: a test in the Proof group."""
-    if node.get("column") == 2:
-        return "side"
-    if node.get("kind") == "test" and "column" not in node:
-        return "proof"
-    return "main"
+def freshness(out_path, current):
+    """What --check says about the page itself: (message when fine, problem when not)."""
+    built = re.search(r'"fingerprint": "([0-9a-f]+)"', out_path.read_text(encoding="utf-8")) if out_path.exists() else None
+    if not built: return None, "NOT BUILT: no review.html yet"
+    if built.group(1) != current:
+        return None, "STALE: the code changed after the page was built. Update the affected journeys, bump their 'rev', rebuild."
+    return "UP TO DATE: the page matches the current code.", None
 
 
-def layout(nodes):
-    """Lays the map out so links stay short and few.
-
-    Column 1 holds the main flow in order. A side node sits right beside the node it supports
-    ("beside", or a column-2 test's last "proves"), and the main column opens up to make room, so side
-    nodes never drift down next to a later step. Tests without a column go to a Proof group at the
-    bottom, two per row, in flow order; the boxes they prove show a count instead of a line.
-    Sets each node's "place" and "pos"; returns (map height, top of the Proof group or None).
-    """
-    for n in nodes:
-        n["place"] = place_of(n)
-    by_id = {n["id"]: n for n in nodes}
-    main = [n for n in nodes if n["place"] == "main"]
-
-    # Attach every side node to its anchor; without a usable anchor, to the main node before it.
-    children, previous_main = {}, None
-    for n in nodes:
-        if n["place"] == "main":
-            previous_main = n
-            continue
-        if n["place"] != "side":
-            continue
-        anchor = by_id.get(n.get("beside") or (n.get("proves") or [None])[-1])
-        if anchor is None or anchor is n or anchor["place"] == "proof":
-            anchor = previous_main or (main[0] if main else None)
-        children.setdefault(anchor["id"] if anchor else None, []).append(n)
-
-    placed = set()
-
-    def side_group(anchor_id):
-        group = []
-        for s in children.get(anchor_id, []):
-            if s["id"] not in placed:  # guards against "beside" cycles
-                placed.add(s["id"])
-                group += [s] + side_group(s["id"])
-        return group
-
-    y = TOP
-    for m in main:
-        group = side_group(m["id"])
-        m["pos"] = [COLUMN_X[0], y]
-        for k, s in enumerate(group):
-            s["pos"] = [COLUMN_X[1], y + k * ROW]
-        y += max(1, len(group)) * ROW
-    # side nodes no main node reached (no main flow at all, or a cycle) stack up in column 2
-    for s in [n for n in nodes if n["place"] == "side" and n["id"] not in placed]:
-        s["pos"] = [COLUMN_X[1], y]
-        y += ROW
-
-    proof = [n for n in nodes if n["place"] == "proof"]
-    proof_top = None
-    if proof:
-        flow_y = lambda t: min([by_id[p]["pos"][1] for p in t.get("proves", []) if p in by_id and "pos" in by_id[p]] or [y])
-        proof.sort(key=flow_y)  # stable: tests of the same step keep their content order
-        proof_top = y
-        for i, t in enumerate(proof):
-            t["pos"] = [COLUMN_X[i % 2], proof_top + 24 + (i // 2) * ROW]
-    return max(n["pos"][1] for n in nodes) + NODE_H + TOP, proof_top
+def old_format(content, out_path, check):
+    """Reviews from before the journeys (a map with nodes and lenses): their page still opens and can be checked."""
+    if not check:
+        print("NOT WRITTEN: this review uses the old map-and-lenses format. Its page still opens; to change it, write it as journeys.")
+        return 1
+    fine, problem = freshness(out_path, fingerprint(content["source"], load_files(content)))
+    print(fine or problem)
+    print("  Old format: only the freshness of the page was checked.")
+    return 0 if fine else 1
 
 
-def default_edges(nodes):
-    main = [n["id"] for n in nodes if n["place"] == "main"]
-    return [[a, b, ""] for a, b in zip(main, main[1:])]
+def ranges(names):
+    """["n4", "n5", "n9"] -> "n4-5, n9", so a long list of missing lines stays readable."""
+    out = []
+    for name in names:
+        side, number = name[0], int(name[1:])
+        if out and out[-1][0] == side and out[-1][2] == number - 1: out[-1][2] = number
+        else: out.append([side, number, number])
+    return ", ".join(f"{side}{a}" if a == b else f"{side}{a}-{b}" for side, a, b in out)
 
 
 def build(content_path, check):
     content_path = pathlib.Path(content_path).resolve()
     content = json.loads(content_path.read_text(encoding="utf-8"))
     out_path = content_path.with_name("review.html")
-    files = load_files(content)
-    nodes = content["nodes"]
-    fp = fingerprint(content["source"], files)
+    if "nodes" in content: return old_format(content, out_path, check)
 
-    problems = []
-    coverage = coverage_report(nodes, files)
-    for c in coverage:
-        if c["uncovered"]:
-            problems.append(f'UNCOVERED {c["path"]}: {", ".join(c["uncovered"])}')
-    problems += [f"POINTS AT NOTHING: {d}" for d in dangling_references(nodes, files)]
-    undeclared = undeclared_changes(content)
-    problems += [f"UNDECLARED CHANGE (review it or list it under 'unrelated'): {p}" for p in undeclared]
-    problems += [f"MOTION: {m}" for m in motion.validate(content, files)]
+    files = load_files(content)
+    versions, changed = load_versions(content, files), changed_lines(files)
+    background = Background(content["repo"], content["source"], files, versions, content.get("names", {}))
+    stories = Stories(content, files, versions, changed, background)
+    current = fingerprint(content["source"], files)
+
+    coverage = stories.coverage()
+    problems = list(stories.problems)
+    problems += [f'UNTOLD {c["path"]}: {ranges(c["missing"])}' for c in coverage if c["missing"]]
+    problems += [f"UNDECLARED CHANGE (review it or list it under 'unrelated'): {p}" for p in undeclared_changes(content)]
 
     if check:
-        built = re.search(r'"fingerprint": "([0-9a-f]+)"', out_path.read_text(encoding="utf-8")) if out_path.exists() else None
-        if not built:
-            problems.append("NOT BUILT: no review.html yet")
-        elif built.group(1) != fp:
-            problems.append("STALE: the code changed after the page was built. Update the affected nodes, bump their 'rev', rebuild.")
-        else:
-            print("UP TO DATE: the page matches the current code.")
+        fine, problem = freshness(out_path, current)
+        if fine: print(fine)
+        else: problems.append(problem)
     elif problems:
         print(f"NOT WRITTEN: {out_path.name} keeps its previous version until the problems below are fixed.")
     else:
-        map_height, proof_top = layout(nodes)
+        for f, c in zip([f for f in files.values() if f["kind"] == "diff"], coverage): c["lines"] = f["lines"]
         data = {
-            "meta": {
-                "title": content["title"], "subject": content.get("subject", content["title"]),
-                "source": describe(content["source"]), "id": content["id"],
-                "storageKey": f'review-{content["id"]}', "fingerprint": fp,
-                "built": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "mapHeight": map_height,
-                "proofTop": proof_top,
-            },
-            "intro": content.get("intro", {}), "files": files, "nodes": nodes,
-            "edges": content.get("edges") or default_edges(nodes),
-            "lenses": content.get("lenses", DEFAULT_LENSES), "coverage": coverage,
-            "unrelated": content.get("unrelated", []),
-            "motion": motion.resolve(content, files),
+            "meta": {"id": content["id"], "title": content["title"], "subject": content.get("subject", ""),
+                     "source": describe(content["source"]), "fingerprint": current,
+                     "built": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")},
+            "colours": stories.colours, "journeys": stories.journeys, "rest": stories.rest, "marks": stories.marks,
+            "files": coverage, "unrelated": content.get("unrelated", []), "ship": content.get("ship", []),
+            "verification": content.get("verification", ""), "commands": content.get("commands", []),
+            **background.for_page(versions, changed, stories.best_steps()),
         }
-        template = (SCRIPTS / "template.html").read_text(encoding="utf-8")
         payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        template = (SCRIPTS / "template.html").read_text(encoding="utf-8")
         out_path.write_text(template.replace("__TITLE__", content["title"]).replace("__DATA__", payload), encoding="utf-8")
         print(f"written: {out_path}")
 
-    for c in coverage:
-        state = "binary, not shown" if c["binary"] else ("OK" if not c["uncovered"] else "UNCOVERED")
-        print(f'  {c["changed"]:5} changed lines  {state:10} {c["path"]}')
-    for p in problems:
-        print(p)
+    print(f"  {'changed':>7} {'shown':>6} {'folded':>6} {'small':>6}")
+    for c in coverage: print(f'  {c["changed"]:7} {c["shown"]:6} {c["folded"]:6} {c["small"]:6}  {c["path"]}')
+    for p in problems: print("-", p)
     return 1 if problems else 0
 
 

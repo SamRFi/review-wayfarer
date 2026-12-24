@@ -72,19 +72,6 @@ def diff_lines(repo, source, path, context=6):
     raise ValueError(f"Unknown review source type: {kind!r}")
 
 
-def context_lines(repo, source, path, first, last):
-    """Unchanged code shown for orientation, as it is in the reviewed version."""
-    kind = source["type"]
-    if kind == "commit":
-        body = git(repo, "show", f"{source['commit']}:{path}").splitlines()
-    elif kind == "range":
-        body = git(repo, "show", f"{source['head']}:{path}").splitlines()
-    else:
-        body = read_disk(repo, path)
-    last = min(last, len(body))
-    return [{"t": "ctx", "n": i, "s": body[i - 1]} for i in range(first, last + 1)]
-
-
 def file_version(repo, source, path, side):
     """A whole file as it is after ("new") or before ("old") the reviewed change; None when it doesn't exist."""
     kind = source["type"]
@@ -114,6 +101,20 @@ def changed_files(repo, source):
         out = git(repo, "diff", "--name-only", source.get("base", "HEAD")) + \
               git(repo, "ls-files", "--others", "--exclude-standard")
     return sorted({line.strip() for line in out.splitlines() if line.strip()})
+
+
+def search_words(repo, source, words, files):
+    """(path, line number, text) of every line that contains one of these whole words, in the version under review."""
+    where = {"commit": [source.get("commit")], "range": [source.get("head")]}.get(source["type"], ["--untracked"])
+    # One pattern, because git tries separate ones one by one; through stdin, because it can outgrow a command line.
+    options, revision = (where, []) if source["type"] == "worktree" else ([], where)
+    result = subprocess.run(["git", "-C", repo, "grep", "-n", "-I", "-w", "-E", *options, "-f", "-", *revision, "--", files],
+                            input="|".join(words), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if result.returncode > 1:                             # 1 only means: nothing found
+        raise GitError(f"git grep failed in {repo}:\n{result.stderr.strip()}")
+    prefix = len(revision[0]) + 1 if revision else 0      # "<revision>:path:line:text"
+    found = [line[prefix:].split(":", 2) for line in result.stdout.splitlines()]
+    return [(path, int(number), text) for path, number, text in found]
 
 
 def describe(source):

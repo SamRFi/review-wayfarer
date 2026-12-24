@@ -1,0 +1,129 @@
+{
+  "id": "demo-invoice-rounding",
+  "title": "Invoice rounding",
+  "subject": "Round every invoice line, not just the total",
+  "repo": "__REPO__",
+  "source": { "type": "worktree", "base": "HEAD" },
+  "files": {
+    "C": { "path": "src/InvoiceCalculator.cs" },
+    "T": { "path": "tests/InvoiceCalculatorTests.cs" },
+    "V": { "path": "version.json" },
+    "P": { "path": "src/InvoicePrinter.cs", "kind": "context" }
+  },
+  "unrelated": [],
+  "colours": { "line": "an invoice line", "total": "the total" },
+  "names": {
+    "amount": ["What the customer pays for one line.", "1.01"],
+    "total": ["What the customer pays for the whole invoice.", "2.02"],
+    "Decimals": ["How many digits after the comma.", "2"],
+    "RoundLine": "Turns one line into an amount in whole cents.",
+    "CalculateTotalAsync": "Adds up all lines of one invoice."
+  },
+  "journeys": [
+    {
+      "id": "sum",
+      "title": "Why didn't the invoice add up?",
+      "intro": "A customer buys 3 screws of € 0.335, twice. We follow those two lines to the total at the bottom.",
+      "cast": {
+        "l1": { "colour": "line", "what": "Line 1", "l1": "3 × 0.335", "l2": "is 1.005" },
+        "l2": { "colour": "line", "what": "Line 2", "l1": "3 × 0.335", "l2": "is 1.005" },
+        "t": { "colour": "total", "what": "Total", "l1": "0.00", "l2": "nothing added yet" }
+      },
+      "before": {
+        "columns": [
+          { "id": "lines", "name": "Invoice lines", "real": "ReadLinesAsync" },
+          { "id": "total", "name": "Total", "real": "CalculateTotalAsync" }
+        ],
+        "end": "<b>How it was:</b> the paper showed 1.01 and 1.01, and under it 2.01. That doesn't add up.",
+        "steps": [
+          {
+            "title": "Add the lines, with every decimal",
+            "story": "The old code added [[line|both lines]] to [[total|the total]] without rounding them first: 1.005 and 1.005 make 2.010.",
+            "precise": "<code>decimal</code> keeps all digits, so nothing is lost here yet.",
+            "evidence": ["read", "Read in the old code."],
+            "code": [{ "f": "C", "o": [14, 20], "links": [["line", 19, "line.Quantity * line.UnitPrice"], ["total", 19, "total +="]] }],
+            "stage": { "l1": ["total", "hi"], "l2": ["total", "hi"], "t": ["total", "flash", "2.010", "not rounded"] }
+          },
+          {
+            "title": "Round once, at the end",
+            "story": "Only [[total|the total]] was [[rule|rounded to cents]]: 2.010 became <b>2.01</b>. But the printer had already rounded each line itself, to 1.01.",
+            "evidence": ["read", "Read in the old code and in the printer."],
+            "code": [
+              { "f": "C", "o": [22, 22], "links": [["rule", 22, "Math.Round"], ["total", 22, "total"]] },
+              { "f": "P", "n": [14, 17] }
+            ],
+            "stage": { "l1": ["lines", "", "1.01", "printed"], "l2": ["lines", "", "1.01", "printed"], "t": ["total", "hi", "2.01", "one cent short"] }
+          }
+        ]
+      },
+      "now": {
+        "columns": [
+          { "id": "lines", "name": "Invoice lines", "real": "ReadLinesAsync" },
+          { "id": "round", "name": "Round one line", "real": "RoundLine" },
+          { "id": "total", "name": "Total", "real": "CalculateTotalAsync" }
+        ],
+        "end": "<b>How it ends:</b> the paper shows 1.01, 1.01 and 2.02.",
+        "steps": [
+          {
+            "title": "Round every line first",
+            "story": "Now [[line|each line]] is [[rule|rounded to whole cents]] before anything is added: 1.005 becomes <b>1.01</b>.",
+            "precise": "Exactly halfway goes up, away from zero. The printer rounds the same way.",
+            "evidence": ["read", "Read in the code. The test was not run for this example."],
+            "test": { "f": "T", "n": [1, 14] },
+            "risk": { "lvl": "warn", "h": "The rule now lives in two places", "t": "If someone changes the printer, the total and the lines can drift apart again." },
+            "code": [
+              { "f": "C", "n": [27, 31], "links": [["line", 30, "line.Quantity * line.UnitPrice"], ["rule", 30, "MidpointRounding.AwayFromZero"]] },
+              { "f": "C", "n": [5, 5] }
+            ],
+            "was": "New code. Lines were never rounded before.",
+            "stage": { "l1": ["round", "flash", "1.01", "was 1.005"], "l2": ["round", "flash", "1.01", "was 1.005"], "t": ["total", ""] }
+          },
+          {
+            "title": "Then add them up",
+            "story": "[[total|The total]] is now simply the sum of [[line|the rounded lines]]: 1.01 and 1.01 make <b>2.02</b>.",
+            "evidence": ["read", "Read in the code."],
+            "risk": { "lvl": "warn", "h": "Old invoices can change by a cent", "t": "An invoice that was already sent gets a new total when it's printed again.", "play": "old" },
+            "code": [{ "f": "C", "n": [18, 25], "links": [["line", 20, "RoundLine(line)"], ["total", 21, "total += amount"]] }],
+            "was": { "f": "C", "o": [17, 22] },
+            "stage": { "l1": ["total", "", "1.01", "added"], "l2": ["total", "", "1.01", "added"], "t": ["total", "flash", "2.02", "adds up"] }
+          }
+        ]
+      }
+    },
+    {
+      "id": "old",
+      "whatif": true,
+      "title": "What if an invoice was already sent?",
+      "intro": "Invoice 7 went out last week with a total of 2.01. Today someone prints it again.",
+      "cast": {
+        "sent": { "colour": "total", "what": "On paper", "l1": "2.01", "l2": "sent last week" },
+        "again": { "colour": "total", "what": "Printed again", "l1": "2.02", "l2": "today" }
+      },
+      "before": "The old code always gave 2.01, so a second print looked the same.",
+      "now": {
+        "columns": [{ "id": "customer", "name": "At the customer" }, { "id": "shop", "name": "In the shop", "real": "PrintAsync" }],
+        "end": "<b>How it ends:</b> two papers for the same invoice, one cent apart.",
+        "steps": [
+          {
+            "title": "The total is calculated again",
+            "story": "The printer doesn't remember the old total. It [[rule|calculates it again]], so [[total|invoice 7]] now says 2.02.",
+            "evidence": ["read", "Read in the code. Nothing stores the total."],
+            "risk": { "lvl": "warn", "h": "One cent can confuse a bookkeeper", "t": "It only happens to old invoices that are printed again." },
+            "code": [{ "f": "P", "n": [19, 19], "links": [["rule", 19, "CalculateTotalAsync"], ["total", 19, "invoiceId"]] }],
+            "stage": { "sent": ["customer", ""], "again": ["shop", "new"] }
+          }
+        ]
+      },
+      "question": "Is one cent on old invoices okay?",
+      "options": [
+        { "id": "fine", "label": "Yes, that's fine", "hint": "Suggested. Old invoices are rarely printed again." },
+        { "id": "store", "label": "Store the total when an invoice is sent" },
+        { "id": "later", "label": "Decide later" }
+      ]
+    }
+  ],
+  "rest": [{ "f": "V", "why": "The version number went up." }],
+  "verification": "Nothing was run: this is the example that comes with the skill.",
+  "commands": ["dotnet test --filter InvoiceCalculatorTests"],
+  "ship": [{ "h": "Old invoices are not recalculated", "t": "Only new prints use the new rounding." }]
+}

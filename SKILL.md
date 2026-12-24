@@ -1,155 +1,130 @@
 ---
-name: review-lens
-description: Review a code change with the user through a local, offline HTML review page (flow map + lenses with depth levels + exact code from git). Use after implementing a non-trivial change, when the user asks to review a commit, branch or uncommitted work, and whenever the user pastes a request starting with "Review <id> ·" (a lens/level request) or "Review <id>: decisions".
+name: review-wayfarer
+description: Review a code change with the user through a local, offline HTML page that tells the change as short stories (journeys) - moving cards, plain words, the exact code before and now, risks and decisions. Use after implementing a non-trivial change, when the user asks to review a commit, branch or uncommitted work, and whenever the user pastes text that starts with "Review <id> ·" (a question from the page) or "Review <id>: decisions".
 ---
 
-# Review page
+# Review wayfarer
 
-The review happens in a local HTML page, not in chat. The page holds the explanation; chat carries
-requests, discussion and decisions. Nothing is uploaded: the page and its data stay on this machine.
+The user understands a change best as a story: one real example travels through the code, step by step, and every
+step shows the lines that do it. The page holds the story; chat is for questions and decisions. Nothing is
+uploaded: the page and its data stay on this machine.
 
 ## When to use it
 
 - **Use the page** for any change with behaviour, judgement, risk, or more than ~20 changed lines.
-- **Chat only** for trivial changes (a few lines, no judgement call, no ⚠ decision): give a short
-  summary of what changed and how it was verified, and say the page was skipped and why.
-- Unsure? Use the page.
+- **Chat only** for trivial changes (a few lines, no judgement call): a short summary of what changed and how it was
+  verified, and that the page was skipped.
+- Unsure? Use the page. A small change is simply one journey with one or two steps.
 
 ## Where things live
 
-- Tools: `~/.claude/skills/review-lens/scripts/` (`build.py`, `diff_source.py`, `template.html`).
+- Tools: `~/.claude/skills/review-wayfarer/scripts/` (`build.py` is the only one you run).
 - Reviews: `~/.claude/reviews/<repo-folder-name>/<id>/content.json` → `review.html` next to it.
-  `<id>` is short and stable, e.g. `2026-11-10-invoice-rounding` or `a1b2c3d-invoice-rounding`.
+  `<id>` is short and stable, e.g. `2026-11-10-invoice-rounding`.
+- Format: `reference/content-format.md`. A complete small example: `tests/demo/content.json`.
 - Never write review files into the repository. Never commit them.
 
 ## Workflow
 
-1. **Inspect the whole task-related diff yourself first.** Separate it from unrelated working-tree
-   changes. Unrelated changes go under `unrelated` with a reason; they are never reviewed or touched.
-2. **Slice the change into nodes** that follow the runtime flow (see *Slicing*), and write
-   `content.json` (format: `reference/content-format.md`).
-3. **Build:** `python ~/.claude/skills/review-lens/scripts/build.py <content.json>`
-   It must exit 0. It refuses when a changed line belongs to no node, when a step or note points at
-   nothing, or when a changed file is neither reviewed nor declared unrelated. Fix the content, never
-   the check.
-4. **Hand over in chat, briefly:** the page path, what the change does in one or two sentences,
-   any ⚠ decisions waiting, and what verification actually ran (with exact commands for what didn't).
-   Don't repeat the page's explanations in chat.
-5. **Respond to what comes back** (see *Requests from the page*).
-6. **Before calling it commit-ready**, run `build.py <content.json> --check`. It must say
-   `UP TO DATE` with no problems.
+1. **Inspect the whole task-related diff yourself first.** Separate it from unrelated working-tree changes; those go
+   under `unrelated` with a reason and are never touched.
+2. **Find the journeys** (see below), then write `content.json`. For a large review, generate it with a short script in
+   the scratchpad; that saves a lot of typing.
+3. **Build:** `python ~/.claude/skills/review-wayfarer/scripts/build.py <content.json>`. It must exit 0. It refuses a
+   changed line nobody tells, a coloured phrase that points at code that isn't there, and an undeclared changed file.
+   Fix the content, never the check.
+4. **Hand over in chat, briefly:** the page path, what the change does in one or two sentences, decisions that are
+   waiting, and what verification actually ran (exact commands for what didn't). Don't retell the page.
+5. **Respond to what comes back** (see *What the user pastes*).
+6. **Before calling it commit-ready**, run `build.py <content.json> --check`. It must say `UP TO DATE`, no problems.
 
-## Slicing into nodes
+## Finding the journeys
 
-- A node is one step in the flow of the change: something with its own input, output and purpose.
-  Order nodes in execution order (column 1). Put things that support a node from the side, such as a
-  strategy list or a helper, in column 2 with `"beside"`. Tests are nodes of kind `test` with `proves`; they gather in a Proof group under the map, and the
-  boxes they prove show a count instead of a line. Keep `edges` to real hand-offs and label them
-  ("rows", "per list"): the map highlights a box's labelled links, while an unlabelled link to the
-  next step in column 1 reads as plain reading order and never lights up.
-- Include unchanged callers or consumers as `context` nodes when they explain where the output goes
-  or why the change matters. Show only the relevant line range.
-- Kinds: `focused` (behaviour, judgement, risk, contract, state, failure semantics), `routine`
-  (mechanical support of an understood contract), `context`, `test`. When unsure: `focused`.
-- Mark a node `"decision": true` when it holds a judgement call the user must make. Explain the
-  options and their consequences in its Risk lens.
-- Every node has the **core strip**: `change`, `risk`, `evidence`. Keep each to one or two sentences.
-  Evidence states only what was actually observed. Say plainly when tests were not run.
-- **Handoff-relevant concepts:** when the change introduces or reshapes a domain concept, model,
-  service or ownership boundary a colleague could ask about, explain it once where it first
-  appears (intro or that node's Flow): what it is, why it exists, who uses it, its main invariant,
-  and one concrete example.
-- Make the overview's `example` a realistic end-to-end trace through the nodes, including a
-  revealing edge case when there is one. It's the picture everything else hangs on.
+- **A journey answers one question a curious reader would ask**, in the order things happen: "Which orders do we look
+  at?", "Did anything change?". Usually one to six. The title is that question.
+- **It follows one real example** through the code: named things with real-looking values ("order 1042, one line
+  changed"). Choose an example that shows the interesting case. Use real things, not an invented world.
+- **One companion for the whole road.** Choose one main example and let it travel through every journey of the story,
+  under the same name and with the same values, so the reader never has to learn it again. Others join only where they
+  show something it can't. If it really can't come along, say so in the `intro`.
+- **Before and now follow the same example**, so the difference is visible. If there was no old version, `before` is
+  one sentence saying so.
+- **What-if journeys** (`"whatif": true`) play out a material risk or a consequence: what if this fails halfway, what
+  if someone deletes a line. Each one starts from the step where it could happen: that step's risk links to it (`play`).
+  Every real risk is visible in the step where it bites; none is only mentioned in chat.
+- **Every file is covered**, also when the change is only configuration: show what the setting does to the example.
 
-## Lenses and depth levels
+## Writing a step
 
-| Lens | L1 | L2 | L3 |
-|---|---|---|---|
-| Flow | Main path in tiny steps | Branches and edge cases | Exact execution order, incl. laziness |
-| Risk | Main risks and decisions | Failure scenarios with concrete inputs | Evidence: what was checked, what would prove it |
-| Syntax | Load-bearing constructs | Every line | What the compiler and runtime do |
-| Architecture | Where it sits and why it's split this way | Responsibilities and dependencies | Alternatives and trade-offs |
-| Context | Callers and consumers | Business rules behind them | History: why it used to work this way |
+- **One idea per step**, in the order the code runs. Three to six steps per version is comfortable.
+- **`story`: for a clever 12-year-old who has never coded.** Short sentences, everyday words, concrete values. Say what
+  happens and why it matters. Friendly, never cute or talking down.
+- **`precise`: one or two exact sentences** for the reader who wants the real term, the exception or the number. It adds
+  something; it doesn't repeat the story. Leave it out when there's nothing to add.
+- **Colours tie words to code.** Mark two to four phrases, `[[line|each line]]`, and point each at the exact piece of
+  code that does it. `rule` (what the code does) and `exception` (when it goes differently) mean the same in every
+  review; name up to three things of your own. Pick a phrase whose code really shows it.
+- **`evidence` says what was actually observed:** `seen` (ran, and the result was seen), `counted` (measured or
+  calculated), `read` (only read in the code), `unsure` (an assumption, or not checked). Never upgrade `read` to `seen`
+  because it seems obvious. Attach the test when there is one.
+- **The stage** lists every card in every step: where it is, and what happened to it. Change a card's text when its
+  value changes.
+- **`was`** shows the old lines next to the new ones, or says there were none.
 
-- **Write up front:** Flow L1 (`flow`) and Risk L1 (`risks`) for every node. Nothing else.
-- **Flow steps are tiny:** one idea and a few lines each. Start with "Before:" when the old code
-  matters, then "After:".
-- **Higher levels add depth; they never restate a lower level.** If a node genuinely has nothing more
-  at a level, write that level with a one-line `text` saying so instead of inventing depth.
-- **Syntax and other line-level explanations are `notes`**: each note is attached to an exact line
-  range and shown just above those lines. Never insert teaching comments into code; the code panel
-  always shows git's exact text.
-- Don't re-teach a construct already explained in another node of the same review; write "see ②"
-  with a one-clause reminder.
-- Verify version-sensitive or runtime claims (library docs, source) before writing them, and state
-  what you checked, e.g. which package version's docs.
+## Every changed line has a place
 
-## Data in motion (optional second tab)
+A line is *shown* in a step, *folded* with a reason (`fold` inside a snippet, `also` under it), or a *small thing* in
+`rest` with a reason. The build prints the numbers and the page shows them.
 
-For a change where data moves or changes shape (syncs, imports, mappings, messages, EDI), add a
-`motion` section (format: `reference/content-format.md`). It shows tokens moving through the
-change step by step, with the exact lines of each step. Skip it for control-flow changes and
-refactors; a review without it simply has no second tab.
+- Show the lines that decide something. Fold column lists, plumbing and the start of a method.
+- `rest` is for changes without behaviour: a version number, documentation, a moved helper. Anything that can change what
+  the program does belongs in a step.
+- Never let the numbers suggest the user read folded code.
 
-- **Calm and abstract.** Colour is the entity, shape is its role, a label always says what it is.
-  At most about five entities. Never cute, never game-like.
-- **Every step is a stable state the user steps to,** never a movie. One idea per step, in runtime
-  order, linked to its node (`node`). Name the exact lines (`refs`), or say why there are none (`none`).
-- **Use the review's own example** (the overview's `example`), with real-looking values. Add a
-  second example for the revealing edge case, and show what gets left behind (`drop` with a reason).
-- **Before vs After** when the old behaviour matters: the same input through the old code
-  (`"o"` line numbers) and the new code. Make the difference visible, not just described.
-- It's an illustration, not an execution: only show behaviour you verified in the code. The build
-  refuses the page when a step cites missing lines or moves a token that isn't there.
+## Names
 
-## Requests from the page
+`names` gives plain words for the names a newcomer trips over: `"anchorDate": ["The date the sync counts back from.",
+"6 May"]` (the second part is its value in the story, optional). Ten to forty is plenty. Everything else in the pop-up,
+where a name comes from, where it goes, who calls it, is calculated; don't write that by hand.
 
-The page copies requests to the clipboard; the user pastes them into chat.
+It is name matching, not compiling. C# and the SQL inside it are followed; `.sql` files show tables and columns; JS, TS,
+Vue, Python and PowerShell only show where the same name appears.
 
-**`Review <id> · <node> · Lens: <lens> · Level <n> (...)`**, optionally with `Focus:` (a specific
-note and line range), `Scope:` (only these lines, from a right-clicked line, step or code
-selection), `Selected code:` and `What's unclear:`:
-1. Open that review's `content.json`, add `nodes[i].lenses.<lens>.<n>`, aimed at the focus and
-   the unclear part when given.
-   - **With `Scope:`** answer only for those lines, as `notes` attached to them (a note's range must
-     overlap the scope, or the page won't find it). If that level didn't exist yet, create it with
-     `"partial": true` and `"scope": "<the scope text>"`. If it already was partial, add the notes
-     and extend `scope`. If it was complete, just add the notes. When `Selected code:` names an
-     expression, explain that expression, not the whole line.
-   - **Without `Scope:`** write the level for the whole node and remove `partial`/`scope`.
-2. Rebuild (must exit 0).
-3. Reply in **one line**: what was added, and "refresh the page (F5)". Don't put the explanation
-   in chat.
+## Decisions
 
-**`Review <id>: decisions (diff <fingerprint>)`** followed by one line per node:
-- Run `--check` first. If the fingerprint is stale, say so before anything else.
-- `accepted`, `deferred`, `skipped`: acknowledge briefly. Deferred and skipped are resolved with
-  exceptions, never "examined and accepted".
-- `question`: answer in chat if it's a discussion; record the outcome in the page (Risk item, core
-  strip, or a note) and rebuild.
-- `change requested`: follow the normal correction flow (diagnose → smallest safe change →
-  verify). Then update the affected nodes' content, **increment `rev`** on every node whose code,
-  contract or explanation changed (this reopens its decision in the page), rebuild, and run `--check`.
-- `reopened`: the user's decision predates a code change; it needs a fresh decision.
+Each journey ends with a question. The default options are accept, change, later and skip. For a real judgement call,
+write your own `question` and `options`: the consequence of each option in `hint`, your suggestion first and marked as
+such.
 
-Chat is for discussion and decisions. Explanations, answers that matter later, and changed
-conclusions belong in the page.
+## What the user pastes
+
+- **`Review <id> · journey 1, step 4 · About …`** is a question about a name or a line. Answer in chat: plain words
+  first, then precisely, short. If the answer shows that the story is wrong or leaves out something others would trip
+  over, correct the page as well and rebuild.
+- **`Review <id>: decisions (diff <fingerprint>)`** followed by one line per journey, with how many steps were opened:
+  - Run `--check` first. If it's stale, say so before anything else.
+  - Accepted: acknowledge briefly. "Decide later" and "Skip" are resolved with an exception, never "accepted".
+  - A change is requested: diagnose, make the smallest safe change, verify. Then update the journeys it touches and
+    **increment their `rev`**, which reopens those decisions in the page. Rebuild and `--check`.
+  - "Opened 4 of 9 steps" says how far they walked, not how well. Never hold it against a decision and never ask them to
+    open the rest. Mention it once if an unopened step holds a risk they haven't seen, and never say they reviewed it.
+  - A note with a question: answer it in chat; put it in the page if it changes the story.
+- Text about a *lens* or a *node* comes from an old page; answer that in chat.
+
+Changed code or a changed conclusion always goes into the page, not only into chat.
 
 ## Commit-readiness
 
-Report these separately: implementation complete · page built and `--check` up to date · automated
-verification run (or exactly what wasn't and why) · every node decided (accepted, deferred or
-skipped, none reopened) · remaining risks and unrelated changes. Only when all hold is the change
-commit-ready. Suggest a commit message then. Never commit, push or open a PR unless asked.
-
-Never imply the user read code they didn't open. The page shows what was explained; decisions show
-what was accepted.
+Report these separately: implementation complete · page built and `--check` up to date · automated verification run (or
+exactly what wasn't and why) · every journey decided (none reopened) · remaining risks and unrelated changes. Only when
+all hold is the change commit-ready. Suggest a commit message then. Never commit, push or open a PR unless asked.
 
 ## Known limits
 
-- The page can't reach Claude: requests and decisions travel by copy-paste, answers by rebuild + F5.
-  If clipboard access is blocked on `file://`, the page shows the text to copy by hand.
-- Decisions and progress are stored in the browser's localStorage for that page; clearing site data
-  loses them. The `--check` and the pasted decisions are the durable record.
-- Renamed files appear as their new path only. Binary files are listed as changed but not shown.
+- The page can't reach Claude: questions and decisions travel by copy and paste, answers by rebuild and F5.
+- Decisions and your place in the story are kept in the browser for that page; clearing site data loses them. The pasted
+  decisions are the durable record.
+- Reviews from before the journeys (a map with nodes and lenses) still open, and `--check` still tells whether they are
+  stale. They can't be rebuilt; to change one, write it as journeys.
+- Renamed files appear under their new path. Binary files are listed as changed but not shown.
+- Changing the tools? Run `python -m unittest discover -s ~/.claude/skills/review-wayfarer/tests`.

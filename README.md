@@ -1,58 +1,56 @@
-# review-lens
+# review-wayfarer
 
-Review code changes made by an AI agent in a calm, local HTML page instead of
-a long chat scroll.
+Review code changes made by an AI agent by walking through them, in a calm, local HTML page
+instead of a long chat scroll. You're the wayfarer: one step at a time, at your own pace, with
+side paths for what could go wrong and always a way back.
 
-The agent turns a diff into a page with three parts: a **flow map** of the change,
-the **exact code** from git, and **lenses** (Flow, Risk, Syntax, Architecture,
-Context) that go deeper only when you ask. You explore at your own pace, decide per
-step (accept, question, change, defer, skip), and paste your decisions back into chat.
+The agent turns a diff into a few short **journeys**. Each one answers a question, such
+as "Why didn't the invoice add up?", by following one real example through the code. Cards
+move from step to step, and next to every step stand the exact lines that do it. You decide
+per journey and paste your decisions back into chat.
 
-![Flow lens: a step-by-step walk through one node, with its lines highlighted](docs/flow-lens.png)
+![A step of a journey: moving cards, plain words, and the code in matching colours](docs/story.png)
 
-![Syntax lens: notes sit just above the exact lines they explain](docs/syntax-lens.png)
+![Click any name in the code to see what it is and where it comes from](docs/name.png)
 
-![Data in motion: the same invoice lines through the old and the new code, step by step](docs/data-in-motion.png)
+![Every changed file, before and after, with the step that tells each change](docs/files.png)
 
 ## Why
 
-Reviewing an agent's work in chat tends to become either a wall of code or a
-summary you have to take on trust. review-lens keeps both the overview and the
-detail on one screen:
+Reviewing an agent's work in chat tends to become either a wall of code or a summary you
+have to take on trust. A story is easier to reason about, as long as it stays tied to the code:
 
-- **The map is home.** Each node is one step of the change, in execution order.
-  Click one and its code lights up; hover a line and its node lights up.
-- **Every node shows Change, Risk and Evidence**, so the essentials never hide
-  behind a deeper lens.
-- **Depth is on demand.** Flow and Risk level 1 are written up front. Everything
-  else, up to three levels per lens, is written when you ask for it.
-- **Watch the data move (optional).** For changes where data flows or changes shape, a second
-  tab shows it moving through the change, step by step, with the exact lines of every step.
-  Try a second example for the edge case, or put the old and the new code side by side.
-- **Nothing is silently skipped.** The build refuses to produce a page if a changed
-  line belongs to no node, or if a changed file is neither reviewed nor declared
-  unrelated. `--check` tells you when the code changed after the page was built.
-- **Nothing leaves your machine.** The page is a single offline HTML file. Code is
-  read from your local git repository and never uploaded.
+- **Before and now.** The same example goes through the old and the new code, so you see
+  what really became different.
+- **Plain and precise.** Every step is told so a 12-year-old could follow it, with the
+  exact statement underneath when there is more to say.
+- **Colours tie words to code.** Hover a coloured phrase and the piece of code that does it
+  lights up.
+- **Click any name you forgot.** What it is, where it comes from, where it goes, who calls
+  it. The build script works this out, so it costs no AI tokens.
+- **Risks stand where they bite.** "What if…" journeys play out what could go wrong. Each one
+  starts from the step where it could happen, and one click brings you back.
+- **Honest evidence.** Every step says whether it was seen running, counted, only read in
+  the code, or not checked.
+- **Nothing is silently skipped.** The build refuses a page if a changed line isn't shown,
+  folded with a reason, or listed as a small thing with a reason, or if a changed file is
+  neither reviewed nor declared unrelated. `--check` tells you when the code changed after
+  the page was built.
+- **Nothing leaves your machine.** The page is a single offline HTML file. Code is read from
+  your local git repository and never uploaded.
 
 ## How a review flows
 
-1. The agent implements a change, then writes a `content.json` describing the
-   nodes and explanations, and builds the page.
-2. You open the page and explore: guided tour, or click around freely.
-3. Want more depth? Click a lens level marked ↗ (or right-click a lens tab). The
-   page copies a request; paste it into the agent's chat. The agent writes the
-   answer **into the page**; you refresh (F5). Your progress is kept.
-   For one spot only, **select code and right-click it**, or right-click a single
-   line or a Flow step. You get every lens and level for exactly those lines;
-   answers written for only part of a node show as ◐.
-4. For data-heavy changes, open **Data in motion** to watch an example travel through the
-   change, in the new code or next to the old one. Each step links to its node.
-5. Decide per node. **Copy decisions for chat** sends them back to the agent.
-   Change requests lead to a fix; affected nodes get a new revision, and their
-   earlier decisions show as ↺ reopened.
-6. Commit-ready means: `--check` is up to date, every node is decided, and
-   verification ran (or its limits were accepted).
+1. The agent implements a change, writes the journeys in a `content.json`, and builds the page.
+2. You open the page and walk through the journeys. The page remembers where you were in each.
+3. Something unclear? Click the name, or choose **Ask in chat**: the page copies a question
+   that tells the agent exactly where you are. The answer comes in chat; if the story was
+   wrong or incomplete, the agent corrects the page too.
+4. Decide per journey. The page tells you how many of its steps you opened, as a gentle
+   reminder. **Copy decisions for chat** sends both back to the agent. After a requested change, the
+   journeys it touches get a new revision and show "↺ Changed since you decided".
+5. Commit-ready means: `--check` is up to date, every journey is decided, and verification
+   ran (or its limits were accepted).
 
 ## Requirements
 
@@ -68,12 +66,12 @@ Clone into your personal skills folder:
 
 ```bash
 # macOS / Linux / Git Bash
-git clone https://github.com/SamRFi/review-lens.git ~/.claude/skills/review-lens
+git clone https://github.com/SamRFi/review-wayfarer.git ~/.claude/skills/review-wayfarer
 ```
 
 ```powershell
 # Windows PowerShell
-git clone https://github.com/SamRFi/review-lens.git "$HOME\.claude\skills\review-lens"
+git clone https://github.com/SamRFi/review-wayfarer.git "$HOME\.claude\skills\review-wayfarer"
 ```
 
 Claude Code picks it up automatically. Review pages are written to
@@ -88,35 +86,33 @@ A starting point to copy and adapt:
 ```markdown
 ## Human Review
 
-After implementing a change, review it with the `review-lens` skill: a local,
-offline HTML page (never uploaded, never written into the repository) with a
-flow map, exact code from git, and lenses that deepen on request.
+After implementing a change, review it with the `review-wayfarer` skill: a local, offline HTML
+page (never uploaded, never written into the repository) that tells the change as short
+journeys: one real example moves through the code, before and now, next to the exact lines.
 
-- **The page explains; chat decides.** Explanations, lens answers and changed
-  conclusions go into the page. Chat carries requests, discussion and decisions.
-  When I paste a page request, write the answer into the page, rebuild, and
-  reply in one line.
-- **Trivial changes** (a few lines, no judgment call) get a short chat summary
-  instead: what changed, how it was verified, and that the page was skipped.
-- **Every node shows Change, Risk and Evidence.** Material risks, assumptions
-  and judgment calls are surfaced up front, never left for me to find through a
-  deeper lens.
-- **Accountability, not exhaustive reading.** Every changed line belongs to a
-  node. Unrelated working-tree changes are declared and left untouched. Never
-  imply I read code I didn't open.
-- **Decisions are explicit.** Questions, silence or viewing code are not
+- **The page tells the story; chat answers questions and decides.** When I paste a question
+  from the page, answer it in chat, short and in plain words. Correct the page and rebuild
+  when its story turns out wrong or incomplete, and whenever code or a conclusion changes.
+- **Trivial changes** (a few lines, no judgment call) get a short chat summary instead: what
+  changed, how it was verified, and that the page was skipped.
+- **Every step shows its evidence, and risks stand where they bite.** Never leave a risk,
+  assumption or judgment call for me to find.
+- **Accountability, not exhaustive reading.** Every changed line is shown, folded with a
+  reason, or listed as a small thing with a reason. Unrelated working-tree changes are
+  declared and left untouched. Never imply I read code I didn't open.
+- **Decisions are explicit, one per journey.** Questions, silence or viewing code are not
   acceptance. Deferred and skipped are resolved with exceptions, never "accepted".
-- **When I challenge something:** decide whether the intended contract changed
-  or the implementation missed it, make the smallest safe correction, rerun
-  affected verification, update the affected nodes (bumping their revision so
-  earlier decisions reopen), and keep unaffected progress.
+- **When I challenge something:** decide whether the intended contract changed or the
+  implementation missed it, make the smallest safe correction, rerun affected verification,
+  update the affected journeys (bumping their revision so earlier decisions reopen), and
+  keep unaffected progress.
 
 ## Commit-Readiness
 
-A change is commit-ready only when the review page's `--check` reports it up to
-date, every node is accepted, deferred or skipped (none reopened or pending),
-verification passed or its limits were accepted, and risks and unrelated changes
-were surfaced. Never commit or push unless I ask.
+A change is commit-ready only when the review page's `--check` reports it up to date, every
+journey is accepted, deferred or skipped (none reopened or pending), verification passed or
+its limits were accepted, and risks and unrelated changes were surfaced. Never commit or push
+unless I ask.
 ```
 
 ## Building by hand
@@ -124,8 +120,8 @@ were surfaced. Never commit or push unless I ask.
 The agent normally does this, but you can too:
 
 ```bash
-python ~/.claude/skills/review-lens/scripts/build.py path/to/content.json          # writes review.html next to it
-python ~/.claude/skills/review-lens/scripts/build.py path/to/content.json --check  # stale? gaps? builds nothing
+python ~/.claude/skills/review-wayfarer/scripts/build.py path/to/content.json          # writes review.html next to it
+python ~/.claude/skills/review-wayfarer/scripts/build.py path/to/content.json --check  # stale? gaps? builds nothing
 ```
 
 The `content.json` format is described in
@@ -134,24 +130,33 @@ uncommitted work (including untracked files), one commit, or a range.
 
 ## Known limits
 
-- The page can't talk to the agent: requests and decisions travel by copy-paste,
-  and answers arrive by rebuild plus refresh. If the browser blocks clipboard access
-  on `file://`, the page shows the text to copy by hand.
-- Decisions are stored in the browser's localStorage for that page. Clearing site
-  data loses them; the pasted decisions in chat are the durable record.
-- Renamed files appear under their new path only. Binary files are listed as
-  changed but not shown.
-- Syntax highlighting covers C#, JS/TS/Vue, SQL, Python and PowerShell. Other
-  files are shown as plain text.
+- The page can't talk to the agent: questions and decisions travel by copy-paste, and
+  corrections arrive by rebuild plus refresh. If the browser blocks clipboard access on
+  `file://`, the page shows the text to copy by hand.
+- Decisions are stored in the browser's localStorage for that page. Clearing site data
+  loses them; the pasted decisions in chat are the durable record.
+- The background behind a name comes from matching names, not from compiling, so it can miss
+  or mix up things. Where it isn't sure, it says "Probably". C# and the SQL inside it are
+  followed best. `.sql` files show tables and columns. JS/TS/Vue, Python and PowerShell only
+  show where the same name appears.
+- Reviews made before the journeys still open and can still be checked with `--check`, but
+  can't be rebuilt.
+- Renamed files appear under their new path only. Binary files are listed as changed but not
+  shown.
 
 ## Repository layout
 
 ```
 SKILL.md                     instructions the agent follows
 reference/content-format.md  the content.json format
-scripts/build.py             builds the page and checks coverage and staleness
+scripts/build.py             builds the page and checks whether it is still up to date
 scripts/diff_source.py       reads diffs and files from git or disk
-scripts/motion.py            checks the "Data in motion" steps and attaches their code
+scripts/stories.py           checks the journeys, attaches their code, accounts for every changed line
+scripts/background.py        works out the background behind the names in the code
+scripts/code_index.py        finds the names in one file
 scripts/template.html        the page itself (no external dependencies)
-docs/                        screenshots
+tests/                       the tests, and a small complete example in tests/demo
+docs/                        screenshots of that example
 ```
+
+Run the tests with `python -m unittest discover -s tests`.

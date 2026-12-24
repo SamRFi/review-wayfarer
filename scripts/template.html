@@ -6,1309 +6,749 @@
 <title>__TITLE__</title>
 <style>
 :root {
-  --bg: #f7f5f0; --panel: #ffffff; --ink: #2b2a27; --muted: #77736a; --line: #e4e0d6;
-  --accent: #3d7a6e; --accent-soft: #dcefe9; --warn: #b7791f; --warn-soft: #fbefd9;
-  --info: #3b6ea8; --info-soft: #e1ebf7; --ok: #3d7a4a; --ok-soft: #e1f0e3;
-  --add: #e6f4e9; --del: #fbe7e6; --step: #fff2b8; --step-edge: #e0b400;
-  --note: #eef3fb; --note-edge: #3b6ea8;
-  --code-bg: #fbfaf7; --kw: #8a3ea8; --str: #a3521c; --com: #6f8a6f;
-  --m0: #3b6ea8; --m0-soft: #e6eef8; --m1: #7a5aa6; --m1-soft: #efe9f6; --m2: #3d7a6e; --m2-soft: #e2f0ec;
-  --m3: #b7791f; --m3-soft: #fbefd9; --m4: #55606e; --m4-soft: #eceef1; --m5: #a6475f; --m5-soft: #f7e6ea;
+  color-scheme: light; --bg: #f7f5f0; --panel: #fff; --ink: #2b2a27; --muted: #6d695f; --line: #e4e0d6; --code-bg: #fbfaf7;
+  --accent: #2f6b60; --accent-soft: #dcefe9; --warn: #8f5a0b; --warn-soft: #fbefd9; --warn-edge: #d99a2b;
+  --add: #dff1e3; --add-edge: #5aa66c; --del: #fbe7e6; --del-edge: #cf7f7a; --ok: #2f6d3c;
+  --k-one: #1f5fa8; --k-one-s: #dce9f9; --k-rule: #6d3db0; --k-rule-s: #ebe1f9; --k-two: #a8246b; --k-two-s: #fbe0ed;
+  --k-three: #0a6c7e; --k-three-s: #d2eef3; --k-exception: #6b533a; --k-exception-s: #ece3d8;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1b1c1e; --panel: #232427; --ink: #e7e4dc; --muted: #9a968c; --line: #35363a;
-    --accent: #6fbfae; --accent-soft: #23403b; --warn: #e2a84a; --warn-soft: #3d311c;
-    --info: #7fa8dc; --info-soft: #1f2e40; --ok: #7cc48a; --ok-soft: #1f3524;
-    --add: #1d3324; --del: #3d2323; --step: #4a4220; --step-edge: #d4b23a;
-    --note: #1f2a38; --note-edge: #7fa8dc;
-    --code-bg: #1e1f22; --kw: #c99ae0; --str: #e0a473; --com: #84a184;
-    --m0: #7fa8dc; --m0-soft: #1f2a38; --m1: #b49ad8; --m1-soft: #2c2538; --m2: #6fbfae; --m2-soft: #1f3531;
-    --m3: #e2a84a; --m3-soft: #3a2f1c; --m4: #a3adba; --m4-soft: #2a2d31; --m5: #e08aa0; --m5-soft: #3a2229;
-  }
-}
 :root[data-theme="dark"] {
-  --bg: #1b1c1e; --panel: #232427; --ink: #e7e4dc; --muted: #9a968c; --line: #35363a;
-  --accent: #6fbfae; --accent-soft: #23403b; --warn: #e2a84a; --warn-soft: #3d311c;
-  --info: #7fa8dc; --info-soft: #1f2e40; --ok: #7cc48a; --ok-soft: #1f3524;
-  --add: #1d3324; --del: #3d2323; --step: #4a4220; --step-edge: #d4b23a;
-  --note: #1f2a38; --note-edge: #7fa8dc;
-  --code-bg: #1e1f22; --kw: #c99ae0; --str: #e0a473; --com: #84a184;
-    --m0: #7fa8dc; --m0-soft: #1f2a38; --m1: #b49ad8; --m1-soft: #2c2538; --m2: #6fbfae; --m2-soft: #1f3531;
-    --m3: #e2a84a; --m3-soft: #3a2f1c; --m4: #a3adba; --m4-soft: #2a2d31; --m5: #e08aa0; --m5-soft: #3a2229;
+  color-scheme: dark; --bg: #1b1c1e; --panel: #232427; --ink: #e7e4dc; --muted: #a5a196; --line: #3a3b40; --code-bg: #1e1f22;
+  --accent: #6fbfae; --accent-soft: #23403b; --warn: #ecb65c; --warn-soft: #3a2f1c; --warn-edge: #b98327;
+  --add: #1d3324; --add-edge: #4f9561; --del: #3d2323; --del-edge: #a85f5b; --ok: #7cc48a;
+  --k-one: #93bdf0; --k-one-s: #20334b; --k-rule: #c6a8f0; --k-rule-s: #352950; --k-two: #f09ac2; --k-two-s: #46233a;
+  --k-three: #74cadb; --k-three-s: #17393f; --k-exception: #d6bd9f; --k-exception-s: #3b3126;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { display: flex; flex-direction: column; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
-code { font-family: var(--mono); font-size: .9em; background: var(--accent-soft); padding: 0 .3em; border-radius: 4px; }
-button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: .3em .8em; }
-button:hover { border-color: var(--accent); }
-button:disabled { opacity: .4; cursor: default; }
-button.primary { background: var(--accent); color: var(--panel); border-color: var(--accent); }
-button.link { border: none; background: none; padding: 0; color: var(--info); text-decoration: underline; font-size: .85em; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); padding: 0 .3em; border-radius: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: .35em .85em; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+button.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+button.link { border: 0; background: none; padding: 0; color: var(--k-one); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-header { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; padding: .7rem 1rem; border-bottom: 1px solid var(--line); background: var(--panel); }
-header > div:first-child { min-width: 0; flex: 1 1 180px; }
+header { display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
 header h1 { font-size: 1.05rem; margin: 0; }
-header .sub { color: var(--muted); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-header .spacer { flex: 0; }
-.progress { display: flex; gap: .5rem; font-size: .85rem; color: var(--muted); }
-.progress b { color: var(--ink); }
+header #subject { color: var(--muted); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+header .tag { flex: none; font-size: .78rem; color: var(--muted); background: var(--bg); border-radius: 6px; padding: .1em .55em; }
+header button, header h1 { flex: none; }
+header .gap { flex: 1; }
 
-main { display: grid; grid-template-columns: 360px minmax(320px, 430px) 1fr; flex: 1; min-height: 0; }
-@media (max-width: 1100px) { main { grid-template-columns: 1fr; height: auto; } .col { max-height: none !important; } }
-.col { overflow: auto; border-right: 1px solid var(--line); max-height: 100%; }
-.col-map { padding: .8rem; }
-/* long identifiers have no spaces; let them wrap instead of running out of their box */
-.col-explain { padding: 1rem; background: var(--panel); overflow-wrap: anywhere; }
-.col-code { background: var(--code-bg); }
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+nav { border-right: 1px solid var(--line); overflow: auto; padding: .9rem .8rem; }
+nav h2, .cap { font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 .4rem; }
+nav h2:not(:first-child) { margin-top: 1.4rem; }
+.jbtn { display: grid; grid-template-columns: 1.7em 1fr; gap: .4rem; width: 100%; text-align: left; border-color: transparent; background: none; padding: .45rem .5rem; line-height: 1.35; }
+.jbtn .n { width: 1.6em; height: 1.6em; border: 1.3px solid var(--accent); color: var(--accent); border-radius: 50%; display: grid; place-items: center; font-size: .82em; font-weight: 700; }
+.jbtn.whatif .n { border-color: var(--warn-edge); color: var(--warn); }
+.jbtn small { display: block; color: var(--muted); }
+.jbtn.on { background: var(--panel); border-color: var(--line); }
+.fbtn { display: block; width: 100%; text-align: left; border-color: transparent; background: none; padding: .3rem .5rem; font-size: .86rem; line-height: 1.35; }
+.fbtn.on { font-weight: 400; }
+.fbtn small { color: var(--muted); display: block; }
+details.ship { font-size: .86rem; }
+details.ship summary { cursor: pointer; padding: .2rem .5rem; }
+details.ship p { margin: .4rem .5rem; } details.ship b { display: block; }
 
-/* map */
-svg.map { width: 100%; height: auto; display: block; }
-.node .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; rx: 10; }
-.node { cursor: pointer; transition: opacity .2s; }
-.node.unvisited { opacity: .5; }
-.node.unvisited .box { stroke-dasharray: 3 3; }
-.node.context .box { fill: var(--bg); }
-.node.test .box { fill: var(--info-soft); }
-.node.current .box { stroke: var(--accent); stroke-width: 3; }
-.node.hover .box { stroke: var(--step-edge); stroke-width: 3; }
-.node.accepted .box { fill: var(--ok-soft); }
-.node.flagged .box { fill: var(--warn-soft); }
-.node text { fill: var(--ink); font-size: 12.5px; }
-.node .num { font-weight: 700; fill: var(--accent); }
-/* circled numbers (⑮) drawn as a pill in the page font: the font's own glyph is a smudge at this size */
-.num-pill rect { fill: none; stroke: var(--accent); stroke-width: 1.2; }
-.num-pill text { fill: var(--accent); font-size: 9.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.node .nsub { fill: var(--muted); font-size: 10.5px; }
-.node .badge { font-size: 13px; }
-.edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
-/* the links of the hovered or selected box stand out; the rest step back */
-.edge-g.on .edge { stroke: var(--accent); stroke-width: 2; marker-end: url(#arr-on); }
-.edge-g.on .edge-label { fill: var(--accent); }
-.edge-g.faint { opacity: .22; }
-.edge-hit { stroke: transparent; stroke-width: 9; fill: none; }
-/* the hovered box looks like the open one; boxes linked to it get a lighter ring, so they never pass for it */
-.node.focus .box { stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
-.node.related .box { stroke: var(--accent); stroke-width: 1.5; stroke-opacity: .6; stroke-dasharray: none; }
-.proof-chip rect { fill: var(--info-soft); stroke: var(--info); stroke-width: 1; }
-.proof-chip text { fill: var(--info); font-size: 10px; font-weight: 700; }
-/* a circled number in text, drawn as a pill; the original character stays for copy and screen readers */
-.nb { position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-  min-width: 1.6em; height: 1.6em; padding: 0 .35em; margin: 0 .05em; border: 1.2px solid currentColor; border-radius: .8em;
-  font-size: .72em; font-weight: 700; line-height: 1; vertical-align: .15em; font-variant-numeric: tabular-nums; font-style: normal; }
-.nb::before { content: attr(data-n); }
-.nb-keep { white-space: nowrap; }
-.ln .who .nb { margin: 0; }
-.nb > span { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
-.map-group { fill: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.map-rule { stroke: var(--line); stroke-dasharray: 3 3; }
-.proof-links { margin: -.3rem 0 .8rem; font-size: .85rem; }
-.proof-links .link + .link::before { content: "· "; color: var(--muted); }
-/* a halo in the background colour keeps labels readable where they cross a line */
-.edge-label { fill: var(--muted); font-size: 10px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
-.legend { font-size: .8rem; color: var(--muted); margin-top: .5rem; line-height: 1.7; }
-.legend .k { display: inline-block; min-width: 1.4em; }
-.tour { margin-top: .8rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+main { overflow: auto; scrollbar-gutter: stable; padding: 1rem 1.3rem 4rem; }
+.jhead { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.jhead > div:first-child { flex: 1 1 380px; }
+.jhead h2 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
+.jhead p { margin: .2rem 0 0; color: var(--muted); max-width: 75ch; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; border-radius: 0; } .seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: var(--panel); }
 
-/* explanation */
-.crumb { font-size: .8rem; color: var(--muted); margin-bottom: .3rem; word-break: break-all; }
-h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
-.core { display: grid; gap: .35rem; border: 1px solid var(--line); border-radius: 10px; padding: .6rem .75rem; margin-bottom: .8rem; background: var(--bg); font-size: .9rem; }
-.core div { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); column-gap: .4rem; }
-.core div b { color: var(--muted); font-weight: 600; }
-.tabs { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: .5rem; }
-.tabs button.on { background: var(--accent-soft); border-color: var(--accent); }
-.tabs .dots { font-size: .6rem; letter-spacing: 1px; margin-left: .35em; color: var(--accent); vertical-align: middle; }
-.levels { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; margin: .2rem 0 .6rem; font-size: .85rem; }
-.levels button { padding: .1em .6em; font-size: .8rem; }
-.levels button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
-.levels button.unwritten { border-style: dashed; color: var(--muted); }
-.levels button.on.unwritten { color: var(--panel); }
-.levels .desc { color: var(--muted); margin-left: .3rem; }
-.lens-intro { color: var(--muted); font-size: .9rem; margin: 0 0 .6rem; }
-.step { border-left: 3px solid var(--step-edge); padding: .5rem .7rem; background: var(--step); border-radius: 0 8px 8px 0; margin: .4rem 0; }
-.step.past { background: none; border-left-color: var(--line); color: var(--muted); cursor: pointer; }
-.step-nav { display: flex; align-items: center; gap: .5rem; margin: .6rem 0; }
-.step-nav .count { color: var(--muted); font-size: .85rem; flex: 1; }
-.risk { border-radius: 8px; padding: .5rem .7rem; margin: .45rem 0; font-size: .92rem; }
-.risk h4 { margin: 0 0 .2rem; font-size: .9rem; }
-.risk.warn { background: var(--warn-soft); } .risk.warn h4 { color: var(--warn); }
-.risk.info, .risk.assume { background: var(--info-soft); } .risk.info h4, .risk.assume h4 { color: var(--info); }
-.risk.ok { background: var(--ok-soft); } .risk.ok h4 { color: var(--ok); }
-.risk .tag { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; opacity: .8; margin-right: .4em; }
-.notelist { list-style: none; padding: 0; margin: 0; }
-.notelist li { padding: .35rem .5rem; border-left: 3px solid var(--note-edge); background: var(--note); border-radius: 0 6px 6px 0; margin: .3rem 0; cursor: pointer; font-size: .9rem; }
-.notelist li small { color: var(--muted); }
-.ask { border: 1px dashed var(--line); border-radius: 10px; padding: .7rem; margin: .4rem 0; }
-.ask p { margin: 0 0 .5rem; }
-.ask textarea, .decide textarea { width: 100%; min-height: 3.2em; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: .4rem; background: var(--bg); color: var(--ink); }
-.deeper { margin-top: .7rem; }
-.decide { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
-.decide .row { display: flex; gap: .35rem; flex-wrap: wrap; }
-.decide button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
-.decide textarea { margin-top: .5rem; }
-.intro p { margin: .3rem 0 .8rem; }
-.intro ol { padding-left: 1.2rem; margin: .3rem 0 .8rem; }
-.intro h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 1rem 0 .2rem; }
-pre.cmd { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-all; }
-table.cov { width: 100%; border-collapse: collapse; font-size: .85rem; }
-table.cov td, table.cov th { border-bottom: 1px solid var(--line); padding: .3rem .2rem; text-align: left; vertical-align: top; }
+/* stage */
+.stage { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.scol { position: absolute; top: 0; bottom: 0; padding: .5rem .8rem; border-left: 1px dashed var(--line); }
+.scol:first-child { border-left: 0; }
+.scol b { display: block; font-size: .9rem; line-height: 1.3; }
+.scol span { display: block; font: 11px/1.4 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card { position: absolute; left: 0; top: 0; height: 42px; border-radius: 8px; padding: 3px 9px 3px 13px; line-height: 17px; font-size: 12.5px; white-space: nowrap; overflow: hidden;
+  border: 1.5px solid var(--c); background: var(--cs); transition: transform .55s cubic-bezier(.4,.1,.2,1), opacity .4s, width .4s, box-shadow .3s; }
+.card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--c); }
+.card .l1 { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
+.card .l1 i { font-style: normal; font-weight: 400; color: var(--muted); margin-right: .35em; }
+.card .l2 { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+.card.hi, .card.flash, .card.new { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 32%, transparent); }
+.card.out { background: none; border-style: dashed; } .card.out .l1 { font-weight: 500; }
+.card.gone { background: none; border-style: dashed; } .card.gone .l1 { text-decoration: line-through; font-weight: 500; }
+.card.hidden { opacity: 0; pointer-events: none; }
+.k-one { --c: var(--k-one); --cs: var(--k-one-s); } .k-rule { --c: var(--k-rule); --cs: var(--k-rule-s); }
+.k-two { --c: var(--k-two); --cs: var(--k-two-s); } .k-three { --c: var(--k-three); --cs: var(--k-three-s); }
+.k-exception { --c: var(--k-exception); --cs: var(--k-exception-s); }
 
-/* right-click level menu */
-.menu { position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: .3rem; min-width: 260px; }
-.menu .mh { font-size: .75rem; color: var(--muted); padding: .2rem .5rem; text-transform: uppercase; letter-spacing: .05em; }
-.menu button { display: block; width: 100%; text-align: left; border: none; border-radius: 6px; padding: .35rem .5rem; font-size: .88rem; }
-.menu button:hover { background: var(--accent-soft); }
-.menu button small { color: var(--muted); }
-.menu .sel { font: 12px var(--mono); color: var(--muted); padding: 0 .5rem .35rem; max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.menu .lensrow { display: flex; align-items: center; gap: .25rem; padding: .15rem .5rem; font-size: .88rem; }
-.menu .lensrow .name { flex: 1; }
-.menu .lensrow button { display: inline-block; width: auto; padding: .12rem .45rem; font-size: .8rem; border: 1px dashed var(--line); }
-.menu .lensrow button.written { border: 1px solid var(--accent); }
-.menu hr { border: none; border-top: 1px solid var(--line); margin: .3rem 0; }
-.partial-note { border: 1px dashed var(--note-edge); border-radius: 8px; padding: .45rem .6rem; margin: 0 0 .6rem; font-size: .88rem; }
+.steps { display: flex; align-items: center; gap: .5rem; margin: .7rem 0; flex-wrap: wrap; }
+.dots { display: flex; gap: .3rem; }
+.dots button { width: 1.9em; height: 1.9em; padding: 0; border-radius: 50%; font-size: .85rem; }
+.dots button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.dots button.seen:not(.on) { background: var(--accent-soft); }
+.dots button.risky:not(.on) { border-color: var(--warn-edge); box-shadow: 0 0 0 1px var(--warn-edge); } .dots button.risky.on { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--warn-edge); }
+.steps .hint { color: var(--muted); font-size: .84rem; margin-left: auto; }
+
+.pair { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(0, 8fr); gap: 1.1rem; align-items: start; }
+@media (max-width: 1050px) { .app { grid-template-columns: 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 34vh; } .pair { grid-template-columns: 1fr; } }
+.tale h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.tale .story { font-size: 1.07rem; line-height: 1.65; margin: 0 0 .9rem; }
+.tale .precise { margin: 0 0 .8rem; font-size: .92rem; }
+.k { color: inherit; background: var(--cs); border-bottom: 2.5px solid var(--c); border-radius: 4px 4px 0 0; padding: .05em .2em; cursor: pointer; transition: opacity .15s, background .15s; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* a second cue next to colour, for anyone who can't tell two of them apart */
+.k.k-rule { border-bottom-style: dashed; } .k.k-three { border-bottom-style: dotted; } .k.k-exception { border-bottom-style: double; border-bottom-width: 4px; }
+.hot .k:not(.lit) { background: none; border-bottom-color: transparent; }
+.hot .k.lit { box-shadow: 0 0 0 2px var(--c); border-radius: 4px; }
+.hot .cl.f:not(.lit) .s { opacity: .45; }
+.hot .card:not(.lit):not(.hidden) { opacity: .35; }
+.ev { display: flex; gap: .5rem; align-items: baseline; font-size: .9rem; margin: 0 0 .8rem; }
+.ev .m { flex: none; font-weight: 700; width: 1.1em; text-align: center; }
+.ev.seen .m { color: var(--ok); } .ev.unsure { color: var(--warn); }
+.box { border-radius: 9px; padding: .6rem .8rem; font-size: .92rem; margin: 0 0 .8rem; }
+.box b.h { display: block; } .box.warn { background: var(--warn-soft); border: 1px solid var(--warn-edge); } .box.warn b.h { color: var(--warn); }
+.box.gone { background: var(--accent-soft); border: 1px solid var(--accent); }
+.end { border-top: 1px solid var(--line); padding-top: .8rem; margin-top: 1rem; font-size: 1.02rem; }
 
 /* code */
-.filetabs { position: sticky; top: 0; z-index: 2; display: flex; gap: .3rem; flex-wrap: wrap; padding: .5rem; background: var(--panel); border-bottom: 1px solid var(--line); }
-.filetabs button { font-size: .8rem; padding: .15em .6em; }
-.filetabs button.on { background: var(--accent-soft); border-color: var(--accent); }
-.filepath { font: 12px var(--mono); color: var(--muted); padding: .4rem .7rem; }
-.code { font: 12.5px/1.55 var(--mono); padding-bottom: 40vh; }
-.ln { display: grid; grid-template-columns: 2.2em 3.2em 3.2em 1.2em 1fr; white-space: pre; transition: opacity .15s; }
-.ln:hover { outline: 1px solid var(--step-edge); cursor: pointer; }
-.ln .g { color: var(--muted); text-align: right; padding-right: .5em; user-select: none; }
-.ln .who { color: var(--accent); text-align: center; font-weight: 700; user-select: none; }
-.ln .s { padding-right: 1rem; overflow-wrap: anywhere; white-space: pre-wrap; }
-.ln.add { background: var(--add); } .ln.del { background: var(--del); }
-.ln.hunk { color: var(--muted); background: var(--bg); font-style: italic; }
-.code.focus .ln { opacity: .38; }
-.code.focus .ln.in, .code.focus .ln.noted { opacity: 1; }
-.ln.noted { box-shadow: inset 4px 0 0 var(--note-edge); }
-.ln.stepline { box-shadow: inset 4px 0 0 var(--step-edge); opacity: 1 !important; }
-.ln.stepline .s { background: var(--step); }
-.callout { font: 13.5px/1.5 system-ui, "Segoe UI", sans-serif; margin: .5rem .7rem .2rem 7.6em; padding: .45rem .7rem; background: var(--note); border-left: 3px solid var(--note-edge); border-radius: 0 8px 8px 0; }
-.callout b.h { display: block; color: var(--info); font-size: .85rem; }
-.callout.flash { outline: 2px solid var(--step-edge); }
-.tk-kw { color: var(--kw); } .tk-str { color: var(--str); } .tk-com { color: var(--com); font-style: italic; }
-.toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .5rem 1rem; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
-.toast.on { opacity: .95; }
-.copybox { width: 100%; min-height: 6em; font: 12px var(--mono); }
+.cb { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; margin-bottom: .8rem; overflow: hidden; }
+.cb .h { display: flex; align-items: center; gap: .5rem; padding: .4rem .7rem; border-bottom: 1px solid var(--line); font-size: .84rem; flex-wrap: wrap; }
+.cb .h b { overflow-wrap: anywhere; } .cb .h .r { color: var(--muted); } .cb .h .sp { flex: 1; }
+.cb .h button { font-size: .8rem; padding: .1em .6em; }
+.side { font-size: .76rem; border-radius: 5px; padding: 0 .45em; } .side.n { background: var(--add); } .side.o { background: var(--del); } .side.x { background: var(--line); }
+.lines { font: 12.5px/1.6 var(--mono); padding: .3rem 0; max-height: 58vh; overflow: auto; }
+.cl { display: grid; grid-template-columns: 3.9em minmax(0, 1fr); border-left: 3px solid transparent; }
+.cl[hidden] { display: none; }
+/* a review must show >= and != exactly as typed; set here because the font shorthand above resets it */
+.cl, .sr, code { font-variant-ligatures: none; }
+.cl.c.n { border-left-color: var(--add-edge); } .cl.c.o { border-left-color: var(--del-edge); }
+.cl .g { color: var(--muted); text-align: right; padding-right: .9em; user-select: none; }
+.cl .s { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: .8rem; padding-left: 1.5em; text-indent: -1.5em; opacity: .62; }
+.cl.f .s { opacity: 1; } .cl.f { background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.lines.plain .s { opacity: 1; }
+.fold { display: block; width: 100%; border: 0; border-radius: 0; background: var(--bg); color: var(--muted); font: .82rem system-ui, "Segoe UI", sans-serif; text-align: left; padding: .25rem .7rem .25rem 4.4em; }
+.nocode { border: 1px dashed var(--line); border-radius: 10px; padding: 1.4rem; color: var(--muted); text-align: center; }
+.newcode { font-size: .86rem; color: var(--muted); margin: -.3rem 0 .8rem; }
 
-/* ---- Data in motion tab ---- */
-.viewtabs { display: flex; gap: .2rem; }
-.viewtabs button { border-radius: 8px; font-size: .9rem; }
-.viewtabs button.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
-.motion { flex: 1; min-height: 0; overflow: auto; }
-.motion[hidden], main[hidden] { display: none; }
-.m-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding: .8rem 1rem .4rem; }
-.m-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.m-seg button { border: none; border-radius: 0; }
-.m-seg button + button { border-left: 1px solid var(--line); }
-.m-seg button.on { background: var(--accent); color: var(--panel); }
-.m-label { color: var(--muted); font-size: .8rem; margin-right: .3rem; }
-.m-stepper { display: flex; align-items: center; gap: .5rem; }
-.m-stepper .count { min-width: 6.5em; text-align: center; font-size: .9rem; color: var(--muted); }
-.m-stepper input { width: 200px; accent-color: var(--accent); }
-.m-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: .2rem 1rem .4rem; font-size: .8rem; color: var(--muted); align-items: center; }
-.m-legend .m-tok { position: static; height: auto; padding: 0 6px 0 10px; display: inline-block; transition: none; font-weight: 600; }
-.m-honest { font-size: .8rem; color: var(--muted); padding: 0 1rem .5rem; margin: 0; }
-.m-stage { padding: 0 1rem; overflow-x: auto; }
-.m-lane { position: relative; min-width: 1100px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: .7rem; overflow: hidden; }
-.m-lane-name { position: absolute; left: 10px; top: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); z-index: 3; }
-.m-head { position: absolute; top: 22px; font-size: .8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.m-head .note { display: block; font-weight: 400; color: var(--muted); font-size: .74rem; min-height: 1.1em; overflow: hidden; text-overflow: ellipsis; }
-.m-head.dead { color: var(--muted); font-weight: 400; font-style: italic; }
-.m-sep { position: absolute; top: 22px; bottom: 0; border-left: 1px dashed var(--line); }
-.m-sep::before { content: "›"; position: absolute; top: -3px; left: -4px; color: var(--muted); background: var(--panel); font-size: .9rem; line-height: 1; }
-.m-active { position: absolute; top: 0; bottom: 0; background: var(--step); opacity: .35; transition: left .45s ease, width .45s ease; }
-.m-tray { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px dashed var(--line); }
-.m-tray-name { position: absolute; left: 10px; top: 3px; font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.m-tray-label { position: absolute; font-size: .72rem; color: var(--muted); white-space: nowrap; animation: m-fade .4s; }
-.m-frame { position: absolute; border: 1.5px dashed var(--muted); border-radius: 10px; animation: m-fade .4s; }
-.m-hole { position: absolute; border: 1.5px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: .76rem; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 .4rem; }
-/* tokens: colour = entity, shape = role, a label always says what it is */
-.m-tok { position: absolute; left: 0; top: 0; height: 38px; padding: 3px 8px 3px 11px; border-radius: 7px; border: 1.5px solid; font-size: 11.5px; line-height: 15px; overflow: hidden; white-space: nowrap;
-  transition: transform .55s cubic-bezier(.4,.1,.2,1), width .55s, opacity .45s, box-shadow .4s; z-index: 2; color: var(--mc); background: var(--mc-soft); border-color: var(--mc); }
-.m-tok::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--mc); }
-.m-tok .l1 { font-weight: 600; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
-.m-tok .l2 { font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
-.m-tok .kind { font-weight: 400; color: var(--muted); font-size: 10px; margin-right: 4px; text-transform: uppercase; letter-spacing: .03em; }
-.m-tok.s-record { border-radius: 2px; }
-.m-tok.s-box { border-radius: 2px 12px 2px 2px; }
-.m-tok.s-event { border-radius: 19px; }
-.m-tok.s-message { border-style: double; border-width: 3px; }
-.m-tok.dashed { border-style: dashed; }
-.m-tok.dim { opacity: .38; }
-.m-tok.out { filter: grayscale(.7); }
-.m-tok.out .l1, .m-tok.out .l2 { color: var(--muted); }
-.m-tok.hi { box-shadow: 0 0 0 3px var(--step-edge); }
-.m-tok.flash { animation: m-flash 1.2s ease; }
-.m-tok.merge, .m-tok.gone { opacity: 0; }
-.m-c0 { --mc: var(--m0); --mc-soft: var(--m0-soft); } .m-c1 { --mc: var(--m1); --mc-soft: var(--m1-soft); }
-.m-c2 { --mc: var(--m2); --mc-soft: var(--m2-soft); } .m-c3 { --mc: var(--m3); --mc-soft: var(--m3-soft); }
-.m-c4 { --mc: var(--m4); --mc-soft: var(--m4-soft); } .m-c5 { --mc: var(--m5); --mc-soft: var(--m5-soft); }
-@keyframes m-flash { 0%, 40% { box-shadow: 0 0 0 4px var(--step-edge); } 100% { box-shadow: 0 0 0 0 transparent; } }
-@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
-.m-explain { display: grid; gap: 1rem; padding: .3rem 1rem 2rem; }
-.m-explain.two { grid-template-columns: 1fr 1fr; }
-@media (max-width: 1100px) { .m-explain.two { grid-template-columns: 1fr; } }
-.m-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; min-width: 0; }
-.m-card h3 { margin: 0 0 .3rem; font-size: 1rem; }
-.m-card .which { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.m-card p { margin: .3rem 0 .6rem; }
-.m-ref { margin-top: .5rem; }
-.m-ref summary { cursor: pointer; font-size: .82rem; color: var(--muted); }
-.m-ref summary b { color: var(--ink); font-weight: 600; }
-.m-side { font-size: .7rem; padding: 0 .4em; border-radius: 4px; margin-left: .3em; }
-.m-side.new { background: var(--add); }
-.m-side.old { background: var(--del); }
-.m-ref pre { margin: .3rem 0 0; padding: .4rem 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--mono); overflow-x: auto; }
-.m-ref pre span { display: block; padding-right: .8rem; white-space: pre; }
-.m-ref pre i { display: inline-block; width: 3.6em; padding-right: .8em; text-align: right; color: var(--muted); user-select: none; font-style: normal; }
-.see-motion { margin: -.3rem 0 .8rem; font-size: .85rem; }
-@media (prefers-reduced-motion: reduce) { .m-tok, .m-active { transition: opacity .2s !important; } .m-tok.flash { animation: none; box-shadow: 0 0 0 3px var(--step-edge); } }
+.decide { margin-top: 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; max-width: 760px; }
+.decide h3 { margin: 0 0 .6rem; font-size: 1.05rem; }
+.decide .opened { margin: -.35rem 0 .7rem; color: var(--muted); font-size: .92rem; }
+.opts { display: flex; flex-wrap: wrap; gap: .5rem; } .opts.tall { flex-direction: column; }
+.opts.tall button { text-align: left; } .opts small { display: block; color: var(--muted); font-weight: 400; }
+.decide textarea { width: 100%; margin-top: .7rem; min-height: 3em; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+
+.split { font: 12px/1.55 var(--mono); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.sr { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) 3.4em minmax(0, 1fr) 7.5em; }
+.sr > * { padding: 0 .4rem; } .sr .g { color: var(--muted); text-align: right; user-select: none; } .sr .s { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sr .s.del { background: var(--del); } .sr .s.add { background: var(--add); }
+.sr.hunk { display: block; color: var(--muted); background: var(--bg); padding: .15rem .8rem; }
+.sr .go { font: .74rem system-ui, "Segoe UI", sans-serif; } .sr .go button { padding: 0 .3em; }
+.sr.top { position: sticky; top: -1rem; background: var(--panel); border-bottom: 1px solid var(--line); font: 600 .85rem system-ui, "Segoe UI", sans-serif; z-index: 1; }
+
+/* the background of a name: a path above each snippet, and a pop-up for one name at a time */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; padding: .3rem .7rem; border-bottom: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+.crumbs button { border: 0; background: none; padding: .05em .2em; border-radius: 4px; font: 12px/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; text-align: left; }
+.crumbs button:hover { background: var(--accent-soft); color: var(--ink); } .crumbs button.here { color: var(--ink); font-weight: 650; }
+.nm { cursor: pointer; border-radius: 3px; } .nm:hover { text-decoration: underline 1.5px; text-underline-offset: 3px; background: var(--accent-soft); }
+.nm.u:hover { text-decoration-style: dotted; background: none; }
+.nm.asked { background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent); }
+.cl .g.b, .sr .g.b { cursor: pointer; } .cl .g.b:hover, .sr .g.b:hover { color: var(--ink); text-decoration: underline; }
+#pop { position: fixed; z-index: 8; width: min(430px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 24px)); overflow: auto; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.24); padding: .8rem .95rem .9rem; font-size: .92rem; }
+#pop[hidden] { display: none; } #pop:focus { outline: none; } #pop > small { display: block; color: var(--muted); font-size: .84rem; }
+#pop .top { display: flex; align-items: center; gap: .4rem; margin-bottom: .3rem; min-height: 1.6rem; } #pop .top .kind { color: var(--muted); font-size: .82rem; flex: 1; }
+#pop .top button { padding: .1em .6em; font-size: .82rem; }
+#pop h4 { font: 650 1rem/1.35 var(--mono); margin: 0 0 .25rem; overflow-wrap: anywhere; } #pop .words { margin: 0 0 .35rem; font-size: 1rem; line-height: 1.45; }
+#pop .val { color: var(--muted); } #pop .val b { color: var(--ink); }
+#pop .note { color: var(--muted); font-size: .86rem; margin: .3rem 0; } #pop .maybe { color: var(--warn); }
+#pop h5 { font-size: .8rem; font-weight: 600; color: var(--muted); margin: .85rem 0 .25rem; }
+#pop ul { list-style: none; margin: 0; padding: 0; } #pop li { padding: .3rem 0; border-top: 1px solid var(--line); } #pop li:first-child { border-top: 0; padding-top: .1rem; }
+#pop li small { display: block; color: var(--muted); font-size: .84rem; }
+.hop { border: 0; background: var(--accent-soft); border-radius: 5px; padding: .05em .4em; font: 12.5px/1.5 var(--mono); overflow-wrap: anywhere; text-align: left; } .hop:hover { box-shadow: 0 0 0 1.5px var(--accent); }
+.at { border: 0; background: none; color: var(--k-one); text-decoration: underline; padding: 0 .15em; font-size: .84rem; }
+#pop .peek { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; margin: .35rem 0 .2rem; } #pop .peek .lines { max-height: 260px; font-size: 11.5px; padding: .2rem 0; } #pop .peek .cl { grid-template-columns: 3.4em minmax(0, 1fr); } #pop .peek .cl .s { opacity: .75; } #pop .peek .cl.f .s { opacity: 1; }
+#pop .foot { display: flex; flex-wrap: wrap; gap: .4rem; border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .7rem; } #pop .foot button { font-size: .86rem; padding: .25em .7em; text-align: left; }
+.sr.flash > .s { outline: 2px solid var(--accent); }
+
+#sel { position: fixed; z-index: 9; display: none; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+#toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--ink); color: var(--bg); border-radius: 8px; padding: .5rem 1rem; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .card { transition: opacity .2s; } }
+
+.quiet { opacity: .75; } .nobefore { flex: 0 1 260px; font-size: .88rem; }
+.backto { margin-bottom: .8rem; border-color: var(--accent); }
+.reopened { color: var(--warn); margin: 0 0 .7rem; }
+.also { font-size: .88rem; margin-top: .4rem; } .also .link { font-size: .88rem; } .also span { color: var(--muted); } .also .cb { margin: .4rem 0 .8rem; }
+details.ship code { overflow-wrap: anywhere; } details.ship p { overflow-wrap: anywhere; }
+.sr .go > span { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; line-height: 1.3; }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1 id="title"></h1>
-    <div class="sub" id="subtitle"></div>
-  </div>
-  <nav class="viewtabs" id="viewtabs" hidden><button data-tab="review">Review</button><button data-tab="motion">Data in motion</button></nav>
-  <div class="spacer"></div>
-  <div class="progress" id="progress"></div>
-  <button id="btnOverview">Overview</button>
-  <button id="btnCoverage">Coverage</button>
-  <button id="btnCopy" class="primary">Copy decisions for chat</button>
-  <button id="btnTheme" title="Toggle theme">◐</button>
+  <h1 id="title"></h1><span id="subject"></span><span class="gap"></span><span id="source" class="tag"></span>
+  <button id="copyAll" class="primary">Copy decisions for chat</button>
+  <button id="theme" aria-label="Switch between light and dark">◐</button>
 </header>
-<main>
-  <section class="col col-map">
-    <svg class="map" id="map" viewBox="0 0 362 480" role="img" aria-label="Flow map of the change"></svg>
-    <div class="tour">
-      <button id="btnTour" class="primary">▶ Guided tour</button>
-      <button id="btnReset" title="Forget visited nodes, decisions and where you were">Reset</button>
-    </div>
-    <div class="legend">
-      <span class="k">◌</span> not visited yet &nbsp; <span class="k">✓</span> accepted &nbsp; <span class="k">⚠</span> needs your decision &nbsp; <span class="k">↺</span> reopened<br>
-      Dashed box: unchanged context &nbsp; Blue box: a test &nbsp; <b style="color:var(--info)">2</b> in a corner: tests that prove it<br>
-      Hover or select a box to highlight its hand-offs and tests; hover a link for its label<br>
-      Lens dots <b>●◐○</b>: written · written for some lines · not yet<br>
-      Right-click a lens tab to jump to a level · right-click a step, a code line or selected code for a lens on just that part<br>
-      Keys: <b>←</b>/<b>→</b> step · <b>↑</b>/<b>↓</b> node
-    </div>
-  </section>
-  <section class="col col-explain" id="explain"></section>
-  <section class="col col-code" id="codecol"></section>
-</main>
-<section class="motion" id="motion" hidden></section>
-<div class="toast" id="toast"></div>
+<div class="app"><nav id="nav"></nav><main id="main"></main></div>
+<div id="pop" role="dialog" aria-label="Background of a name" tabindex="-1" hidden></div>
+<button id="sel" class="primary">Copy with location</button>
+<div id="toast" role="status"></div>
 <script>
 const DATA = __DATA__;
-const NODE_W = 152, NODE_H = 54, MAP_W = 362, MAX_LEVEL = 3;
-const nodesById = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
-// Tests don't draw lines to what they prove: the proved box shows a count, and the panels link both ways.
-const provedBy = {};
-for (const t of DATA.nodes) for (const p of t.proves || []) if (nodesById[p]) (provedBy[p] = provedBy[p] || []).push(t.id);
-// An unlabelled link from one main step to the next is reading order, not a hand-off: it is drawn,
-// but never highlighted. A label (or any other shape of link) makes it a real hand-off.
-const mainOrder = DATA.nodes.filter(n => n.place === "main").map(n => n.id);
-const isReadingOrder = ([a, b, label]) => !label && mainOrder.indexOf(b) >= 0 && mainOrder.indexOf(b) === mainOrder.indexOf(a) + 1;
-// Boxes one real hand-off away, plus the tests that prove a box and the boxes a test proves.
-function relatedTo(id) {
-  const n = nodesById[id], out = new Set([...(n.proves || []), ...(provedBy[id] || [])]);
-  for (const e of DATA.edges) {
-    if (isReadingOrder(e)) continue;
-    if (e[0] === id) out.add(e[1]);
-    if (e[1] === id) out.add(e[0]);
-  }
-  out.delete(id);
-  return out;
-}
-const revOf = n => n.rev || 1;
-// A decision only counts for the node revision it was made on.
-function decisionOf(n) {
-  const d = state.decisions[n.id];
-  if (!d || !d.status) return { note: d && d.note };
-  return (d.rev || 1) === revOf(n) ? d : { status: "reopened", note: d.note };
-}
-const lensById = Object.fromEntries(DATA.lenses.map(l => [l.id, l]));
-const tourOrder = DATA.nodes.map(n => n.id);
+const { meta, journeys, sources, refs, colours } = DATA;
+const KEY = "stories-" + meta.id;
+const LANE = { before: "Before", now: "Now" };
+const byId = Object.fromEntries(journeys.map(j => [j.id, j]));
+const changedIn = Object.fromEntries(Object.entries(sources).map(([src, s]) => [src, new Set(s.changed)]));
 
-// ---- persisted state (per viewer, best effort) ----
-function load() {
-  try { return JSON.parse(localStorage.getItem(DATA.meta.storageKey)) || {}; } catch { return {}; }
-}
-function save() {
-  try {
-    localStorage.setItem(DATA.meta.storageKey, JSON.stringify({ visited: state.visited, decisions: state.decisions,
-      places: state.places, at: { view: state.view, current: state.current }, tab: state.tab, motion: state.motionUi }));
-  } catch {}
-}
-const saved = load();
-const state = {
-  current: null, step: 0, lens: "flow", level: 1, showAll: false, file: null, view: "overview",
-  visited: saved.visited || {}, decisions: saved.decisions || {}, hoverNode: null,
-  // Where you were, so leaving a lens or node and coming back resumes there:
-  // places[node] = { lens, level, at: { "lens:level": { step, showAll, file, unclear } } }
-  places: saved.places || {},
-  tab: saved.tab || "review", motionUi: { example: null, view: "after", step: 0, ...(saved.motion || {}) },
-};
+const $ = s => document.querySelector(s);
+const each = (s, f) => document.querySelectorAll(s).forEach(f);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const plain = html => esc(html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
 
-// ---- remembered places ----
-function placeOf(nodeId) { return state.places[nodeId] || (state.places[nodeId] = { lens: "flow", level: 1, at: {} }); }
-function remember() {
-  if (state.view !== "node" || !state.current) return;
-  const p = placeOf(state.current), key = state.lens + ":" + state.level;
-  p.lens = state.lens; p.level = state.level;
-  p.at[key] = { ...(p.at[key] || {}), step: state.step, showAll: state.showAll, file: state.file };
-  save();
-}
-// Restore the place for the current node's lens and level; content may have changed since, so check it still fits.
-function resumePlace() {
-  const node = nodesById[state.current], c = lensLevel(node, state.lens, state.level);
-  const at = placeOf(node.id).at[state.lens + ":" + state.level] || {};
-  const steps = (c && c.steps) || [];
-  state.step = Math.min(at.step || 0, Math.max(steps.length - 1, 0));
-  state.showAll = !!at.showAll;
-  const first = steps[state.step] || ((c && c.notes) || [])[0];
-  state.file = at.file || (first && first.f) || null;
-}
+/* ---- where you are: a place is [journey, lane, step] ---- */
+const lanesOf = j => ["before", "now"].filter(l => j.lanes[l]);
+const stepsAt = (j, lane) => byId[j].lanes[lane].steps;
+const exists = ([j, lane, i]) => !!(byId[j] && byId[j].lanes[lane] && stepsAt(j, lane)[i]);
+const startOf = j => [j, lanesOf(byId[j])[0], 0];
+const here = () => [S.j, S.lane, S.i];
+const nameOf = ([j, lane, i]) => `journey ${byId[j].num}, step ${i + 1}${lane === "before" ? " (before)" : ""}`;
+const nameWithTitle = place => `${nameOf(place)}: ${stepsAt(place[0], place[1])[place[2]].title}`;
 
-// ---- lens content ----
-// Flow and Risk level 1 come from the node itself; every other level is written on request.
-function lensLevel(node, lensId, level) {
-  if (lensId === "flow" && level === 1) return { steps: node.flow };
-  if (lensId === "risk" && level === 1) return { items: node.risks };
-  return ((node.lenses || {})[lensId] || {})[level] || null;
-}
-function writtenLevels(node, lensId) {
-  const out = [];
-  for (let l = 1; l <= MAX_LEVEL; l++) if (lensLevel(node, lensId, l)) out.push(l);
-  return out;
-}
-// "partial" = written only for the lines someone asked about, not the whole node
-function levelState(node, lensId, level) {
-  const body = lensLevel(node, lensId, level);
-  return !body ? null : body.partial ? "partial" : "full";
-}
-const LEVEL_MARK = { full: "●", partial: "◐" };
-function highestWritten(node, lensId) { const w = writtenLevels(node, lensId); return w.length ? w[w.length - 1] : 1; }
-function currentContent() { const n = nodesById[state.current]; return n ? lensLevel(n, state.lens, state.level) : null; }
+// A rebuild can remove steps or journeys, so everything that was remembered is checked before it's used.
+const S = (() => {
+  let old = {};
+  try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* first visit, or storage is blocked */ }
+  const s = { at: {}, back: [], seen: {}, dec: {}, note: {}, file: null, ...old };
+  if (!exists([s.j, s.lane, s.i])) [s.j, s.lane, s.i] = startOf(journeys[0].id);
+  s.back = s.back.filter(b => exists(b.place) && (!b.file || DATA.files.some(f => f.key === b.file)));
+  if (s.file && !DATA.files.some(f => f.key === s.file)) s.file = null;
+  return s;
+})();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* the page works without it */ } };
 
-// ---- helpers ----
-const $ = id => document.getElementById(id);
-const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const inR = (r, v) => r && v >= r[0] && v <= r[1];
-const fileName = k => DATA.files[k].path.split("/").pop();
-function lineKey(l) { return l.t === "del" ? "o" + l.o : (l.n !== undefined ? "n" + l.n : null); }
-function covers(spec, fileKey, l) {
-  if (spec.f !== fileKey || l.t === "hunk") return false;
-  if (l.t === "del") return inR(spec.o, l.o);
-  return inR(spec.n, l.n);
+function go(place) {
+  const sameLane = !S.file && S.j === place[0] && S.lane === place[1] && $(".stage");
+  [S.j, S.lane, S.i] = place;
+  S.file = null; S.at[S.j] = [S.lane, S.i];
+  const seen = seenKey(S.j, S.lane);
+  S.seen[seen] = [...new Set([...(S.seen[seen] || []), S.i])];
+  pinned = null; showOld = false; closePop(); save(); drawNav();
+  if (!sameLane) { drawJourney(); $("#main").scrollTop = 0; }
+  drawStep();
 }
-function rangeText(spec) {
-  const side = spec.o ? "o" : "n", r = spec[side];
-  const plural = r[1] !== r[0] ? "s" : "";
-  return `${fileName(spec.f)} ${side === "o" ? "removed " : ""}line${plural} ${r[0]}${plural ? "–" + r[1] : ""}`;
+const seenKey = (j, lane) => `${j}.${byId[j].rev}.${lane}`;
+/* from the list on the left: continue where you were in that journey */
+function visit(j) {
+  const place = [j, ...(S.at[j] || [])];
+  S.back = [];
+  go(exists(place) ? place : startOf(j));
 }
-function ownerOf(fileKey, l) { return DATA.nodes.find(n => n.cover.some(c => covers(c, fileKey, l))); }
-// ---- circled numbers ----
-// Reviews number nodes with circled characters (①–㊿), so chat and page share one reference. Fonts draw
-// those as tiny glyphs, two digits squeezed into one circle and ㉑+ from yet another font, so the page
-// draws each one as a pill with plain digits. The character itself stays in the DOM (invisible), so
-// copying text still gives ⑮; source code, inputs and the SVG map (which draws its own) are left alone.
-// The owner mark in front of a code line is a page label, not code, so it gets a pill too.
-const CIRCLED = /[①-⑳㉑-㉟㊱-㊿]/g;
-function circledValue(s) {
-  if (typeof s !== "string" || [...s].length !== 1) return null;
-  const c = s.codePointAt(0);
-  if (c >= 0x2460 && c <= 0x2473) return c - 0x2460 + 1;
-  if (c >= 0x3251 && c <= 0x325F) return c - 0x3251 + 21;
-  if (c >= 0x32B1 && c <= 0x32BF) return c - 0x32B1 + 36;
-  return null;
+/* from inside a step, a pop-up or a file: go somewhere else, and remember the way back */
+function jump(place) {
+  S.back.push({ place: here(), file: S.file, top: $("#main").scrollTop });
+  go(place);
 }
-const NOT_PROSE = "svg, pre, textarea, input, option, script, style, title, .ln .s, .ln .g, .nb";
-// punctuation that belongs to the number, so a line never starts with it
-const CLINGS = ",.;:!?)…";
-function badgeNumbers(root) {
-  if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
-  const texts = [];
-  if (root.nodeType === 3) texts.push(root);
-  else {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let t = walker.nextNode(); t; t = walker.nextNode()) texts.push(t);
-  }
-  for (const t of texts) {
-    CIRCLED.lastIndex = 0;
-    if (!CIRCLED.test(t.data) || !t.parentElement || t.parentElement.closest(NOT_PROSE)) continue;
-    const frag = document.createDocumentFragment();
-    let last = 0;
-    t.data.replace(CIRCLED, (ch, at) => {
-      if (at > last) frag.append(t.data.slice(last, at));
-      const pill = document.createElement("span");
-      pill.className = "nb";
-      pill.dataset.n = circledValue(ch);
-      const original = document.createElement("span");
-      original.textContent = ch;
-      pill.append(original);
-      last = at + ch.length;
-      if (CLINGS.includes(t.data[last] || " ")) {
-        const keep = document.createElement("span");
-        keep.className = "nb-keep";
-        keep.append(pill, t.data[last]);
-        frag.append(keep);
-        last += 1;
-      } else frag.append(pill);
-      return ch;
-    });
-    if (last < t.data.length) frag.append(t.data.slice(last));
-    t.replaceWith(frag);
-  }
+function goBack() {
+  const b = S.back.pop();
+  if (!b.file) return go(b.place);
+  [S.j, S.lane, S.i] = b.place;                           // so "back to the story" still leads to the step you came from
+  S.at[S.j] = [S.lane, S.i];
+  openFile(b.file); $("#main").scrollTop = b.top;
 }
-// Every panel renders through innerHTML, so watching the DOM catches all of them without a hook in each.
-new MutationObserver(records => {
-  for (const r of records) {
-    if (r.type === "characterData") badgeNumbers(r.target);
-    else r.addedNodes.forEach(badgeNumbers);
-  }
-}).observe(document.body, { childList: true, subtree: true, characterData: true });
-badgeNumbers(document.body);
+const backLabel = () => { const b = S.back.at(-1); return b.file ? fileName(b.file) : nameOf(b.place); };
+const fileName = key => DATA.files.find(f => f.key === key).path.split("/").pop();
+const following = () => journeys[journeys.indexOf(byId[S.j]) + 1];
 
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("on"), 2200); }
-async function copy(text, label) {
-  try { await navigator.clipboard.writeText(text); toast(label || "Copied. Paste it into Claude Code."); }
-  catch {
-    // file:// pages may not get clipboard access; show the text so it can be copied by hand
-    $("explain").insertAdjacentHTML("afterbegin", `<p>Clipboard unavailable. Copy this:</p><textarea class="copybox">${esc(text)}</textarea>`);
-  }
-}
-// A scope names exact lines in one file; it may cover added/unchanged (n) and removed (o) lines.
-function scopeText(scope) {
-  const part = (r, removed) => `${removed ? "removed " : ""}line${r[1] !== r[0] ? "s" : ""} ${r[0]}${r[1] !== r[0] ? "–" + r[1] : ""}`;
-  const parts = [scope.n && part(scope.n, false), scope.o && part(scope.o, true)].filter(Boolean);
-  return `${fileName(scope.f)} ${parts.join(" + ")}`;
-}
-function scopeFromKeys(fileKey, keys) {
-  const nums = side => keys.filter(k => k[0] === side).map(k => +k.slice(1));
-  const span = list => list.length ? [Math.min(...list), Math.max(...list)] : undefined;
-  return { f: fileKey, n: span(nums("n")), o: span(nums("o")) };
-}
-function overlaps(a, b) {
-  const meet = (x, y) => x && y && x[0] <= y[1] && y[0] <= x[1];
-  return a.f === b.f && (meet(a.n, b.n) || meet(a.o, b.o));
-}
-// focus is either a note ({h, f, n|o}) or a scope ({scope: true, f, n?, o?, label?, text?})
-function lensRequest(node, lensId, level, focus, unclear) {
-  const lens = lensById[lensId];
-  let text = `Review ${DATA.meta.id} · ${node.num} ${node.label} · Lens: ${lens.name} · Level ${level} (${lens.levels[level - 1]}). Please write it into the review page.`;
-  if (focus && focus.scope) {
-    text += `\nScope: only ${focus.label ? focus.label + ", " : ""}${scopeText(focus)}. Mark the level partial if it isn't written for the whole node.`;
-    if (focus.text) text += `\nSelected code: \`${focus.text.length > 300 ? focus.text.slice(0, 300) + "…" : focus.text}\``;
-  } else if (focus) {
-    text += `\nFocus: "${focus.h}" (${rangeText(focus)})`;
-  }
-  if (unclear && unclear.trim()) text += `\nWhat's unclear: ${unclear.trim()}`;
-  return text;
-}
-const LANGS = {
-  cs: { line: "//", kw: "var new return public private protected internal static sealed abstract override virtual class record struct interface enum using namespace if else foreach for while in is null true false const int string bool async await yield break continue void params readonly checked this base throw try catch finally switch case default out ref get set init" },
-  js: { line: "//", kw: "const let var function return if else for of in while new class extends import export from default async await try catch finally throw this null undefined true false switch case break continue typeof instanceof" },
-  sql: { line: "--", ci: true, kw: "select from where join inner left right outer cross apply on and or not null is in exists insert into values update set delete merge create alter drop table view procedure function as order by group having union all distinct top case when then else end begin commit rollback transaction declare exec with nolock" },
-  py: { line: "#", kw: "def return if elif else for in while import from as class with try except finally raise None True False and or not is lambda yield pass break continue async await" },
-  ps1: { line: "#", ci: true, kw: "function param if else elseif foreach for while return try catch finally throw switch begin process end" },
-};
-const LANG_BY_EXT = { cs: "cs", js: "js", mjs: "js", cjs: "js", ts: "js", tsx: "js", jsx: "js", vue: "js", sql: "sql", py: "py", ps1: "ps1", psm1: "ps1" };
-const langRegex = {};
-function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"); }
-function highlight(src, path) {
-  const lang = LANG_BY_EXT[path.split(".").pop().toLowerCase()];
-  if (!lang) return esc(src);
-  if (!langRegex[lang]) {
-    const L = LANGS[lang];
-    const strings = `"(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'`;
-    langRegex[lang] = new RegExp(`(${escapeRegex(L.line)}.*$)|(${strings})|\\b(${L.kw.split(" ").join("|")})\\b`, L.ci ? "gi" : "g");
-  }
-  const re = langRegex[lang];
-  re.lastIndex = 0;
-  let out = "", last = 0, m;
-  while ((m = re.exec(src))) {
-    if (!m[0]) { re.lastIndex++; continue; }
-    out += esc(src.slice(last, m.index));
-    const cls = m[1] ? "tk-com" : m[2] ? "tk-str" : "tk-kw";
-    out += `<span class="${cls}">${esc(m[0])}</span>`;
-    last = m.index + m[0].length;
-  }
-  return out + esc(src.slice(last));
+function next(d) {
+  const lanes = lanesOf(byId[S.j]), i = S.i + d;
+  if (exists([S.j, S.lane, i])) return go([S.j, S.lane, i]);
+  const lane = lanes[lanes.indexOf(S.lane) + d];
+  if (lane) return go([S.j, lane, d > 0 ? 0 : stepsAt(S.j, lane).length - 1]);
+  if (d > 0 && S.back.length) return goBack();
+  if (d > 0 && following()) return go(startOf(following().id));
 }
 
-// ---- map ----
-// A box's first line: its number, as a pill when it is a circled number, then the label up to the badge column.
-function numberAndLabel(n, x, y) {
-  const value = circledValue(n.num), labelEnd = x + NODE_W - 24;
-  if (value === null) {
-    return `<text class="fit" x="${x + 9}" y="${y + 21}" data-max="${labelEnd - x - 9}"><tspan class="num">${esc(n.num)}</tspan> <tspan class="fit-text">${esc(n.label)}</tspan></text>`;
-  }
-  const w = value >= 10 ? 21 : 15, labelX = x + 8 + w + 5;
-  return `<g class="num-pill"><rect x="${x + 8}" y="${y + 9.5}" width="${w}" height="15" rx="7.5"/><text x="${x + 8 + w / 2}" y="${y + 20.5}" text-anchor="middle">${value}</text></g>
-      <text class="fit" x="${labelX}" y="${y + 21}" data-max="${labelEnd - labelX}"><tspan class="fit-text">${esc(n.label)}</tspan></text>`;
+/* ---- small tools ---- */
+function toast(text) {
+  const e = $("#toast"); e.textContent = text; e.classList.add("on");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => e.classList.remove("on"), 1800);
+}
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); return toast(done); } catch { /* file:// can block the clipboard */ }
+  const t = document.createElement("textarea");
+  t.value = text; document.body.append(t); t.select();
+  const worked = document.execCommand("copy"); t.remove();
+  if (worked) toast(done); else prompt("Copy this text:", text);
+}
+const phrases = html => html.replace(/\[\[(\w+)\|(.+?)\]\]/g, (_, c, text) =>
+  `<span class="k k-${colours[c].slot}" data-k="${c}" tabindex="0" title="${esc(colours[c].name)}">${text}</span>`);
+const breakable = name => esc(name).replace(/([a-z])(?=[A-Z])/g, "$1<wbr>");
+const count = (n, one, many = one + "s") => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+
+/* ---- the list on the left ---- */
+function decisionOf(j) {
+  const d = S.dec[j.id], option = d && j.options.find(o => o.id === d.o);
+  return option ? { option, reopened: d.rev !== j.rev } : null;
+}
+function statusOf(j) {
+  const d = decisionOf(j), at = S.at[j.id];
+  if (d) return d.reopened ? "↺ Changed since you decided" : plain(d.option.label);
+  return at && (S.file || j.id !== S.j) && exists([j.id, ...at]) ? `You were at step ${at[1] + 1}${at[0] === "before" ? " (before)" : ""}` : "Not decided yet";
+}
+function drawNav() {
+  const row = j => `<button class="jbtn ${j.whatif ? "whatif" : ""} ${!S.file && S.j === j.id ? "on" : ""}" data-visit="${j.id}">
+    <span class="n">${j.num}</span><span>${j.title}<small>${statusOf(j)}</small></span></button>`;
+  const section = (title, body) => body ? `<h2>${title}</h2>${body}` : "";
+  const info = (title, body) => `<details class="ship"><summary>${title}</summary>${body}</details>`;
+  const reasons = {};
+  DATA.unrelated.forEach(u => (reasons[u.reason] = reasons[u.reason] || []).push(u.pattern));
+  $("#nav").innerHTML =
+    section("The story", journeys.filter(j => !j.whatif).map(row).join("")) +
+    section("What if…", journeys.filter(j => j.whatif).map(row).join("")) +
+    section("All changed files", DATA.files.map(f => `<button class="fbtn ${S.file === f.key ? "on" : ""}" data-file="${f.key}">${breakable(f.path.split("/").pop())}<small>${count(f.changed, "changed line")}</small></button>`).join("")) +
+    section("Small things", DATA.rest.map(r => { const key = r.file || sources[r.src].key;
+      return `<button class="fbtn" ${r.file ? `data-file="${key}"` : `data-file-at="${r.src}:${r.a}"`}>${r.why}<small>${breakable(fileName(key))}${r.a ? ` · line ${r.a}` : ""}</small></button>`; }).join("")) +
+    section("Before you ship",
+      DATA.ship.map(s => info(s.h, `<p>${s.t}</p>`)).join("") +
+      (DATA.verification ? info("What was tested", `<p>${DATA.verification}</p>${DATA.commands.map(c => `<p><code>${esc(c)}</code></p>`).join("")}`) : "") +
+      (DATA.unrelated.length ? info("Left out of this review", Object.entries(reasons).map(([why, files]) => `<p><b>${why}</b>${files.map(esc).join("<br>")}</p>`).join("")) : ""));
 }
 
-function drawMap() {
-  const svg = $("map");
-  svg.setAttribute("viewBox", `0 0 ${MAP_W} ${DATA.meta.mapHeight}`);
-  const mid = (n, side) => {
-    const [x, y] = n.pos;
-    return { top: [x + NODE_W / 2, y], bottom: [x + NODE_W / 2, y + NODE_H], left: [x, y + NODE_H / 2], right: [x + NODE_W, y + NODE_H / 2] }[side];
-  };
-  const arrow = (id, colour) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(${colour})"/></marker>`;
-  let html = `<defs>${arrow("arr", "--muted")}${arrow("arr-on", "--accent")}</defs>`;
-  // Edges never cross a box: neighbours connect straight (up or down), an edge that skips boxes in its
-  // column runs along a side lane, and boxes in different columns connect through the gutter between
-  // them. Lanes are per target, so edges into the same box merge into one trunk while edges into
-  // different boxes stay apart. Cross-column labels don't fit the narrow gutter: they're tooltips.
-  const columnXs = [...new Set(DATA.nodes.map(n => n.pos[0]))].sort((a, b) => a - b);
-  const firstColumnX = columnXs[0];
-  const between = (na, nb) => DATA.nodes.some(n => n !== na && n !== nb && n.pos[0] === na.pos[0]
-    && n.pos[1] > Math.min(na.pos[1], nb.pos[1]) && n.pos[1] < Math.max(na.pos[1], nb.pos[1]));
-  const laneIndex = {};
-  const laneOf = (group, targetId) => {
-    const lanes = laneIndex[group] || (laneIndex[group] = {});
-    if (!(targetId in lanes)) lanes[targetId] = Object.keys(lanes).length;
-    return lanes[targetId];
-  };
-  const SIDE_LANES = 4, GUTTER_LANES = 4;
-  const route = (na, nb) => {
-    if (na.pos[0] === nb.pos[0]) {
-      if (!between(na, nb)) {
-        const down = nb.pos[1] > na.pos[1];
-        const p1 = mid(na, down ? "bottom" : "top"), p2 = mid(nb, down ? "top" : "bottom");
-        return { d: `M${p1[0]},${p1[1]} V${p2[1]}`, label: [p1[0] + 6, (p1[1] + p2[1]) / 2 + 4, "start"] };
-      }
-      const k = laneOf("side" + na.pos[0], nb.id) % SIDE_LANES;
-      const left = na.pos[0] === firstColumnX, x = left ? na.pos[0] - 6 - 5 * k : na.pos[0] + NODE_W + 4 + 2 * k;
-      const p1 = mid(na, left ? "left" : "right"), p2 = mid(nb, left ? "left" : "right");
-      const labelY = nb.pos[1] > na.pos[1] ? na.pos[1] + NODE_H + 14 : na.pos[1] - 6;
-      return { d: `M${p1[0]},${p1[1]} H${x} V${p2[1]} H${p2[0]}`, label: [na.pos[0] + 4, labelY, "start"] };
-    }
-    const right = nb.pos[0] > na.pos[0];
-    const p1 = mid(na, right ? "right" : "left"), p2 = mid(nb, right ? "left" : "right");
-    if (p1[1] === p2[1]) return { d: `M${p1[0]},${p1[1]} H${p2[0]}` };
-    const from = Math.min(p1[0], p2[0]), gap = Math.abs(p2[0] - p1[0]);
-    const gx = from + gap * (1 + laneOf("gutter" + from, nb.id) % GUTTER_LANES) / (GUTTER_LANES + 1);
-    return { d: `M${p1[0]},${p1[1]} H${gx} V${p2[1]} H${p2[0]}` };
-  };
-  for (const [a, b, label] of DATA.edges) {
-    const na = nodesById[a], nb = nodesById[b], r = route(na, nb);
-    const tip = `${na.num} ${na.label} → ${nb.num} ${nb.label}${label ? ": " + label : ""}`;
-    html += `<g class="edge-g" data-a="${a}" data-b="${b}"${isReadingOrder([a, b, label]) ? ' data-order="1"' : ""}><path class="edge-hit" d="${r.d}"/><path class="edge" d="${r.d}" marker-end="url(#arr)"/>`;
-    if (label && r.label) html += `<text class="edge-label" x="${r.label[0]}" y="${r.label[1]}" text-anchor="${r.label[2]}">${esc(label)}</text>`;
-    html += `<title>${esc(tip)}</title></g>`;
-  }
-  if (DATA.meta.proofTop != null) {
-    const y = DATA.meta.proofTop;
-    html += `<line class="map-rule" x1="${firstColumnX}" x2="${columnXs[columnXs.length - 1] + NODE_W}" y1="${y - 4}" y2="${y - 4}"/>
-      <text class="map-group" x="${firstColumnX}" y="${y + 13}">Proof · the tests</text>`;
-  }
-  for (const n of DATA.nodes) {
-    const d = decisionOf(n);
-    const cls = ["node", n.kind, state.visited[n.id] ? "" : "unvisited", state.current === n.id ? "current" : "",
-      state.hoverNode === n.id ? "hover" : "", d && d.status === "accepted" ? "accepted" : "",
-      d && (d.status === "question" || d.status === "change" || d.status === "reopened") ? "flagged" : ""].join(" ");
-    const badge = d && d.status === "accepted" ? "✓" : d && d.status === "skipped" ? "↷" : d && d.status === "deferred" ? "⏸"
-      : d && d.status === "reopened" ? "↺" : d && (d.status === "question" || d.status === "change") ? "✎" : (n.decision ? "⚠" : (state.visited[n.id] ? "" : "◌"));
-    const [x, y] = n.pos;
-    const proofs = provedBy[n.id] || [];
-    const nums = ids => ids.map(id => nodesById[id] && nodesById[id].num).filter(Boolean).join(" ");
-    const proofTip = proofs.length ? ` · proved by ${nums(proofs)}` : n.proves && n.proves.length ? ` · proves ${nums(n.proves)}` : "";
-    html += `<g class="${cls}" data-node="${n.id}" tabindex="0">
-      <rect class="box" x="${x}" y="${y}" width="${NODE_W}" height="${NODE_H}" ${n.kind === "context" ? 'stroke-dasharray="5 4"' : ""}/>
-      ${numberAndLabel(n, x, y)}
-      <text class="nsub fit" x="${x + 9}" y="${y + 40}" data-max="${NODE_W - 9 - 24}"><tspan class="fit-text">${esc(n.sub)}</tspan></text>
-      <text class="badge" x="${x + NODE_W - 18}" y="${y + 40}">${badge}</text>
-      ${proofs.length ? `<g class="proof-chip"><rect x="${x + NODE_W - 22}" y="${y + 7}" width="16" height="14" rx="4"/><text x="${x + NODE_W - 14}" y="${y + 18}" text-anchor="middle">${proofs.length}</text></g>` : ""}
-      <title>${esc(n.label)} · ${esc(n.sub)}${esc(proofTip)}</title></g>`;
-  }
-  svg.innerHTML = html;
-  // Shorten text by its rendered width, so long names never spill out of their box.
-  // The badge and proof count sit at the right edge, so leave room for them.
-  svg.querySelectorAll("text.fit").forEach(t => fitText(t, +t.dataset.max));
-  svg.querySelectorAll(".node").forEach(g => {
-    g.addEventListener("click", () => selectNode(g.dataset.node));
-    g.addEventListener("keydown", e => { if (e.key === "Enter") selectNode(g.dataset.node); });
-    g.addEventListener("mouseenter", () => { mapHover = g.dataset.node; focusMap(); });
-    g.addEventListener("mouseleave", () => { mapHover = null; focusMap(); });
-  });
-  focusMap();
-}
-
-// Highlights the links of the hovered box, or else the selected one, without redrawing the map
-// (a redraw under the pointer would fire mouseenter again).
-let mapHover = null;
-function focusMap() {
-  const id = mapHover || (state.view === "node" ? state.current : null);
-  const near = id ? relatedTo(id) : new Set();
-  const svg = $("map");
-  const edges = [...svg.querySelectorAll(".edge-g")];
-  const touches = g => !!id && !g.dataset.order && (g.dataset.a === id || g.dataset.b === id);
-  // a box without hand-offs (a test, a lone helper) fades nothing: there would be nothing left to see
-  const fade = edges.some(touches);
-  edges.forEach(g => {
-    g.classList.toggle("on", touches(g));
-    g.classList.toggle("faint", fade && !touches(g));
-  });
-  svg.querySelectorAll(".node").forEach(g => {
-    const nodeId = g.dataset.node, open = state.view === "node" && nodeId === state.current;
-    g.classList.toggle("focus", nodeId === mapHover);
-    // the open box keeps its own strong ring, even when it is linked to the hovered one
-    g.classList.toggle("related", near.has(nodeId) && !open);
-  });
-}
-
-function fitText(textEl, maxWidth) {
-  const part = textEl.querySelector(".fit-text");
-  if (!part || textEl.getComputedTextLength() <= maxWidth) return;
-  const full = part.textContent;
-  let low = 0, high = full.length;
-  // binary search for the longest prefix that still fits with an ellipsis
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    part.textContent = full.slice(0, mid) + "…";
-    if (textEl.getComputedTextLength() <= maxWidth) low = mid; else high = mid - 1;
-  }
-  part.textContent = full.slice(0, low).trimEnd() + "…";
-}
-
-// ---- code panel ----
-function filesOf(node) {
-  const content = lensLevel(node, state.lens, state.level) || {};
-  const specs = [...node.flow, ...node.cover, ...(content.steps || []), ...(content.notes || [])];
-  return [...new Set(specs.map(s => s.f))];
-}
-function drawCode() {
-  const col = $("codecol");
-  const node = state.current && nodesById[state.current];
-  const fileKeys = node ? filesOf(node) : Object.keys(DATA.files);
-  if (!state.file || !fileKeys.includes(state.file)) state.file = fileKeys[0];
-  const f = DATA.files[state.file];
-  const content = node ? currentContent() || {} : {};
-  const step = content.steps ? content.steps[state.step] : null;
-  const notes = (content.notes || []).map((nt, i) => ({ ...nt, i })).filter(nt => nt.f === state.file);
-  const placed = new Set();
-  let html = `<div class="filetabs">${fileKeys.map(k => `<button data-file="${k}" class="${k === state.file ? "on" : ""}">${esc(fileName(k))}</button>`).join("")}</div>`;
-  html += `<div class="filepath">${esc(f.path)}${f.kind === "context" ? " · unchanged, shown for context" : ""}</div>`;
-  html += `<div class="code ${node ? "focus" : ""}">`;
-  for (const l of f.lines) {
-    if (l.t === "hunk") { html += `<div class="ln hunk"><span class="g"></span><span class="g"></span><span class="g"></span><span></span><span class="s">${esc(l.s)}</span></div>`; continue; }
-    // a note's callout sits just above the first line it explains
-    for (const nt of notes) {
-      if (!placed.has(nt.i) && covers(nt, state.file, l)) {
-        placed.add(nt.i);
-        html += `<div class="callout" id="note-${nt.i}"><b class="h">${esc(nt.h)}</b>${nt.t}
-          <div><button class="link" data-deeper-note="${nt.i}">deeper here ↗</button></div></div>`;
-      }
-    }
-    const owner = ownerOf(state.file, l);
-    const isIn = node && (node.cover.some(c => covers(c, state.file, l)) || node.flow.some(s => covers(s, state.file, l)));
-    const isNoted = notes.some(nt => covers(nt, state.file, l));
-    const isStep = step && covers(step, state.file, l);
-    const mark = l.t === "add" ? "+" : l.t === "del" ? "−" : "";
-    html += `<div class="ln ${l.t} ${isIn ? "in" : ""} ${isNoted ? "noted" : ""} ${isStep ? "stepline" : ""}" data-key="${lineKey(l)}" data-owner="${owner ? owner.id : ""}">
-      <span class="who">${owner ? owner.num : ""}</span><span class="g">${l.o ?? ""}</span><span class="g">${l.n ?? ""}</span><span class="g">${mark}</span><span class="s">${highlight(l.s, f.path) || " "}</span></div>`;
-  }
-  html += `</div>`;
-  col.innerHTML = html;
-  col.querySelectorAll(".filetabs button").forEach(b => b.addEventListener("click", () => { state.file = b.dataset.file; drawCode(); remember(); }));
-  col.querySelectorAll(".ln[data-owner]").forEach(el => {
-    el.addEventListener("mouseenter", () => { state.hoverNode = el.dataset.owner || null; drawMap(); });
-    el.addEventListener("mouseleave", () => { state.hoverNode = null; drawMap(); });
-    el.addEventListener("click", () => {
-      // finishing a text selection also fires a click; don't jump away from what was just selected
-      if (String(getSelection())) return;
-      jumpToLine(el.dataset.owner, el.dataset.key);
-    });
-  });
-  col.querySelector(".code").addEventListener("contextmenu", e => openCodeMenu(e, col));
-  col.querySelectorAll("[data-deeper-note]").forEach(b => b.addEventListener("click", () => {
-    const nt = content.notes[+b.dataset.deeperNote];
-    const next = Math.min(state.level + 1, MAX_LEVEL);
-    copy(lensRequest(node, state.lens, next, nt), `Request for ${lensById[state.lens].name} level ${next} on "${nt.h}" copied.`);
-  }));
-  const target = col.querySelector(".ln.stepline") || col.querySelector(".callout") || col.querySelector(".ln.in");
-  if (target) scrollCodeTo(target, Math.round(col.clientHeight / 4));
-}
-function jumpToLine(ownerId, key) {
-  if (!ownerId) return;
-  const node = nodesById[ownerId];
-  const side = key[0], num = +key.slice(1);
-  const idx = node.flow.findIndex(s => s.f === state.file && inR(s[side], num));
-  selectNode(ownerId, idx >= 0 ? idx : 0, state.file);
-}
-function scrollToNote(i) {
-  const nt = currentContent().notes[i];
-  if (state.file !== nt.f) { state.file = nt.f; drawCode(); remember(); }
-  const el = $("note-" + i);
-  if (!el) return;
-  scrollCodeTo(el, 20);
-  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 900);
-}
-// Scrolls the code panel so `el` sits `gap` px below the sticky file tabs.
-// Measured relative to the panel itself, so it doesn't depend on the page layout.
-function scrollCodeTo(el, gap) {
-  const col = $("codecol");
-  const tabs = col.querySelector(".filetabs");
-  const tabsHeight = tabs ? tabs.offsetHeight : 0;
-  col.scrollTop += el.getBoundingClientRect().top - col.getBoundingClientRect().top - tabsHeight - gap;
-}
-
-// ---- explanation panel ----
-// What proves this node, or what this test proves, as links (the map shows only a count).
-function proofLinks(node) {
-  const ids = node.proves && node.proves.length ? node.proves : provedBy[node.id] || [];
-  const known = ids.filter(id => nodesById[id]);
-  if (!known.length) return "";
-  const links = known.map(id => `<button class="link" data-goto-node="${id}">${nodesById[id].num} ${esc(nodesById[id].label)}</button>`).join(" ");
-  return `<p class="proof-links"><b>${node.proves && node.proves.length ? "Proves" : "Proved by"}:</b> ${links}</p>`;
-}
-
-function drawExplain() {
-  const el = $("explain");
-  if (state.view === "coverage") return drawCoverage(el);
-  const node = state.current && nodesById[state.current];
-  if (!node) return drawOverview(el);
-  const d = decisionOf(node);
-  const lens = lensById[state.lens];
-  const content = lensLevel(node, state.lens, state.level);
-  const fileList = [...new Set([...node.flow, ...node.cover].map(s => fileName(s.f)))].join(" · ");
-
-  let html = `<div class="crumb">${esc(fileList)}</div>
-    <h2>${node.num} ${esc(node.label)}</h2>
-    <div class="core"><div><b>Change</b><span>${node.core.change}</span></div><div><b>Risk</b><span>${node.core.risk}</span></div><div><b>Evidence</b><span>${node.core.evidence}</span></div></div>
-    ${proofLinks(node)}
-    ${mStepOfNode(node.id) >= 0 ? `<p class="see-motion"><button class="link" id="seeMotion">▶ See it move: Data in motion, step ${mStepOfNode(node.id) + 1}</button></p>` : ""}
-    <div class="tabs">${DATA.lenses.map(l => {
-      const dots = Array.from({ length: MAX_LEVEL }, (_, i) => LEVEL_MARK[levelState(node, l.id, i + 1)] || "○").join("");
-      return `<button data-lens="${l.id}" class="${state.lens === l.id ? "on" : ""}" title="Right-click to jump to a level">${l.name}${l.id === "risk" && node.decision ? " ⚠" : ""}<span class="dots">${dots}</span></button>`;
-    }).join("")}</div>
-    <div class="levels">${Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).map(l => {
-      const ls = levelState(node, state.lens, l);
-      return `<button data-level="${l}" class="${l === state.level ? "on" : ""} ${ls ? "" : "unwritten"}">L${l}${ls === "partial" ? " ◐" : ls ? "" : " ↗"}</button>`;
-    }).join("")}<span class="desc">${esc(lens.levels[state.level - 1])}</span></div>`;
-
-  if (!content) {
-    html += `<div class="ask"><p><b>${lens.name} level ${state.level}</b> isn't written yet for this node: <i>${esc(lens.levels[state.level - 1])}</i>.</p>
-      <textarea id="unclear" placeholder="What's unclear? (optional, helps aim the answer)">${esc((placeOf(node.id).at[state.lens + ":" + state.level] || {}).unclear || "")}</textarea>
-      <p style="margin-top:.5rem"><button id="askBtn" class="primary">Copy request for chat ↗</button></p>
-      <p style="color:var(--muted);font-size:.85rem">Paste it into Claude Code. When it's written into the page, refresh (F5). Your progress is kept.</p></div>`;
-  } else {
-    if (content.partial) html += `<div class="partial-note">◐ Written for <b>${esc(content.scope || "some lines")}</b> only, not the whole node.
-      <button class="link" id="askWhole">Ask for the whole node ↗</button></div>`;
-    if (content.intro) html += `<p class="lens-intro">${content.intro}</p>`;
-    if (content.steps) html += renderSteps(node, content.steps);
-    if (content.items) html += content.items.map(r => `<div class="risk ${r.lvl}"><h4><span class="tag">${{ warn: "watch", info: "note", assume: "assumption", ok: "fine" }[r.lvl]}</span>${esc(r.h)}</h4>${r.t}</div>`).join("");
-    if (content.notes) html += `<ul class="notelist">${content.notes.map((nt, i) => `<li data-note="${i}"><b>${esc(nt.h)}</b><br><small>${esc(rangeText(nt))}</small></li>`).join("")}</ul>`;
-    if (content.text) html += `<div>${content.text}</div>`;
-    if (state.level < MAX_LEVEL) {
-      const nextWritten = !!lensLevel(node, state.lens, state.level + 1);
-      html += `<div class="deeper"><button id="deeperBtn">${nextWritten ? "Deeper ↓ (level " + (state.level + 1) + ")" : "Deeper ↓ ask for level " + (state.level + 1) + " ↗"}</button></div>`;
-    } else {
-      html += `<p class="lens-intro" style="margin-top:.7rem">This is the deepest level. Beyond this, ask in chat with a specific question.</p>`;
-    }
-  }
-  if (d.status === "reopened") html += `<div class="risk warn"><h4>↺ Reopened</h4>The code of this node changed after your decision. Please look again and decide.</div>`;
-  html += `<div class="decide"><div class="row">
-      ${[["accepted", "✓ Accept"], ["question", "? Question"], ["change", "✎ Change"], ["deferred", "⏸ Defer"], ["skipped", "↷ Skip"]]
-        .map(([k, label]) => `<button data-decide="${k}" class="${d.status === k ? "on" : ""}">${label}</button>`).join("")}
+/* ---- a journey ---- */
+const ROW = 48, HEAD = 58;
+let pinned = null, showOld = false, lit = null;
+function drawJourney() {
+  const j = byId[S.j], lane = j.lanes[S.lane], width = 100 / lane.columns.length;
+  const cardsIn = (s, c) => Object.values(s.stage).filter(p => p[0] === c.id).length;
+  const tallest = Math.max(1, ...lane.steps.map(s => Math.max(...lane.columns.map(c => cardsIn(s, c)))));
+  const versions = lanesOf(j).length > 1
+    ? `<div class="seg" role="group" aria-label="Old or new version">${lanesOf(j).map(l => `<button data-lane="${l}" class="${l === S.lane ? "on" : ""}">${LANE[l]} <span class="quiet">· ${count(j.lanes[l].steps.length, "step")}</span></button>`).join("")}</div>`
+    : `<p class="nobefore">${j.nobefore}</p>`;
+  $("#main").innerHTML = `
+    <div id="backto"></div>
+    <div class="jhead"><div><h2>${j.title}</h2><p>${j.intro}</p></div>${versions}</div>
+    <div class="stage" style="height:${HEAD + tallest * ROW + 6}px">
+      ${lane.columns.map((c, i) => `<div class="scol" style="left:${i * width}%;width:${width}%"><b>${c.name}</b><span title="${esc(c.real || "")}">${esc(c.real || "")}</span></div>`).join("")}
+      ${Object.entries(j.cast).map(([id, c]) => `<div class="card hidden k-${c.slot}" data-card="${id}" data-k="${c.colour}"><div class="l1"></div><div class="l2"></div></div>`).join("")}
     </div>
-    <textarea id="note" placeholder="Optional note. Questions and change requests go to chat via 'Copy decisions'.">${esc(d.note || "")}</textarea></div>`;
-  el.innerHTML = html;
-
-  el.querySelectorAll(".proof-links [data-goto-node]").forEach(b => b.addEventListener("click", () => selectNode(b.dataset.gotoNode)));
-  const seeMotion = $("seeMotion");
-  if (seeMotion) seeMotion.addEventListener("click", () => { state.motionUi.step = mStepOfNode(node.id); setTab("motion"); });
-  el.querySelectorAll("[data-lens]").forEach(b => {
-    b.addEventListener("click", () => setLens(b.dataset.lens, highestWritten(node, b.dataset.lens)));
-    b.addEventListener("contextmenu", e => { e.preventDefault(); openLevelMenu(node, b.dataset.lens, e.clientX, e.clientY); });
-  });
-  el.querySelectorAll("[data-level]").forEach(b => b.addEventListener("click", () => setLens(state.lens, +b.dataset.level)));
-  el.querySelectorAll("[data-note]").forEach(li => li.addEventListener("click", () => scrollToNote(+li.dataset.note)));
-  el.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { state.step = +b.dataset.step; state.file = content.steps[state.step].f; render(); }));
-  el.querySelectorAll("[data-decide]").forEach(b => b.addEventListener("click", () => {
-    const cur = decisionOf(node);
-    state.decisions[node.id] = { note: cur.note, status: cur.status === b.dataset.decide ? null : b.dataset.decide, rev: revOf(node) };
-    save(); render();
-  }));
-  $("note").addEventListener("input", e => { state.decisions[node.id] = { ...(state.decisions[node.id] || {}), note: e.target.value }; save(); });
-  const ask = $("askBtn");
-  if (ask) $("unclear").addEventListener("input", e => {
-    const at = placeOf(node.id).at, key = state.lens + ":" + state.level;
-    at[key] = { ...(at[key] || {}), unclear: e.target.value }; save();
-  });
-  if (ask) ask.addEventListener("click", () => copy(lensRequest(node, state.lens, state.level, null, $("unclear").value)));
-  const deeper = $("deeperBtn");
-  if (deeper) deeper.addEventListener("click", () => setLens(state.lens, state.level + 1));
-  const whole = $("askWhole");
-  if (whole) whole.addEventListener("click", () => copy(lensRequest(node, state.lens, state.level)));
-  el.querySelectorAll("[data-step-index]").forEach(div => div.addEventListener("contextmenu", e => {
-    const s = content.steps[+div.dataset.stepIndex];
-    e.preventDefault();
-    openScopedMenu(node, { scope: true, f: s.f, n: s.n, o: s.o, label: `step ${+div.dataset.stepIndex + 1}` }, e.clientX, e.clientY);
-  }));
-  const prev = $("prev"), next = $("next"), all = $("toggleAll");
-  if (prev) prev.addEventListener("click", stepBack);
-  if (next) next.addEventListener("click", stepForward);
-  if (all) all.addEventListener("click", () => { state.showAll = !state.showAll; render(); });
+    <div class="steps"><button id="prev">← Back</button>
+      <div class="dots">${lane.steps.map((s, i) => `<button data-i="${i}" title="${plain(s.title)}${s.risk && s.risk.lvl === "warn" ? " (has a risk)" : ""}" aria-label="Step ${i + 1}: ${plain(s.title)}">${i + 1}</button>`).join("")}</div>
+      <button id="nextb" class="primary"></button>
+      <span class="hint">Hover a coloured phrase to find its code. Click any name in the code for its background.</span></div>
+    <div class="pair"><section><div class="tale" id="tale"></div><div id="decide"></div></section><section id="code"></section></div>`;
+  each("[data-lane]", b => b.onclick = () => go([S.j, b.dataset.lane, 0]));
+  each(".dots button", b => b.onclick = () => go([S.j, S.lane, +b.dataset.i]));
+  $("#prev").onclick = () => next(-1);
+  $("#nextb").onclick = () => next(1);
 }
-function renderSteps(node, steps) {
-  let html = "";
-  if (state.showAll) {
-    html += steps.map((s, i) => `<div class="step ${i === state.step ? "" : "past"}" data-step="${i}" data-step-index="${i}">${s.t}</div>`).join("");
-  } else {
-    html += steps.slice(0, state.step).map((s, i) => `<div class="step past" data-step="${i}" data-step-index="${i}">${s.t}</div>`).join("");
-    html += `<div class="step" data-step-index="${state.step}">${steps[state.step].t}</div>`;
+
+/* Every step lists all its cards, so a step looks the same however you got there. */
+function drawStage(j, lane, step) {
+  const box = $(".stage"), width = box.clientWidth / lane.columns.length, used = {}, places = {};
+  for (const [id, place] of Object.entries(step.stage)) {
+    const column = lane.columns.findIndex(c => c.id === place[0]);
+    places[id] = { column, row: used[column] = (used[column] ?? -1) + 1, place };
   }
-  const last = state.step === steps.length - 1;
-  const nextNode = tourOrder[tourOrder.indexOf(node.id) + 1];
-  return html + `<div class="step-nav">
-    <button id="prev" ${state.step === 0 ? "disabled" : ""}>←</button>
-    <span class="count">step ${state.step + 1} of ${steps.length}</span>
-    <button id="toggleAll">${state.showAll ? "One at a time" : "Show all"}</button>
-    ${last ? (nextNode ? `<button id="next" class="primary">Next: ${nodesById[nextNode].num} →</button>` : "") : `<button id="next" class="primary">→</button>`}
-  </div>`;
-}
-function drawOverview(el) {
-  const i = DATA.intro;
-  el.innerHTML = `<div class="intro">
-    <h2>${esc(DATA.meta.subject)}</h2>
-    ${i.before ? `<h3>Before</h3><p>${i.before}</p>` : ""}
-    ${i.after ? `<h3>After</h3><p>${i.after}</p>` : ""}
-    ${i.example ? `<h3>${esc(i.exampleTitle || "One example, step by step")}</h3><ol>${i.example.map(e => `<li>${e}</li>`).join("")}</ol>` : ""}
-    <h3>How to use this page</h3>
-    <p>Click a node on the map, or press <b>▶ Guided tour</b>. The code on the right lights up for that node, and the number in the code margin tells you which node each line belongs to. Hover a line to see its node on the map.</p>
-    <p>Each lens (Flow, Risk, Syntax, Architecture, Context) has up to three levels. The dots show which levels are written. Click <b>Deeper ↓</b> to go one level further, or right-click a lens to jump straight to a level.
-    A level that isn't written yet gives you a request to paste into Claude Code. It then gets written into this page, and you refresh.</p>
-    <p>For just one spot, <b>select some code and right-click</b> it, or right-click a single line or a Flow step. You get every lens and level for exactly those lines. Answers written for only part of a node show as <b>◐</b>.</p>
-    ${i.verification ? `<h3>Verification</h3><p>${i.verification}</p>` : ""}
-    ${(i.commands || []).map(c => `<pre class="cmd">${esc(c)}</pre>`).join("")}
-  </div>`;
-}
-function drawCoverage(el) {
-  const rows = DATA.coverage.map(c => `<tr><td title="${esc(c.path)}">${esc(c.path.split("/").pop())}</td><td>${c.changed}</td><td>${c.nodes.join(" ")}</td>
-    <td>${c.binary ? "binary, not shown" : c.uncovered.length ? "⚠ " + c.uncovered.join(", ") : "✓ all"}</td></tr>`).join("");
-  const contextFiles = Object.values(DATA.files).filter(f => f.kind === "context").map(f => esc(f.path.split("/").pop()));
-  const unrelated = (DATA.unrelated || []).map(u => `<li><code>${esc(u.pattern)}</code>: ${esc(u.reason)}</li>`).join("");
-  const total = DATA.coverage.reduce((a, c) => a + c.changed, 0);
-  el.innerHTML = `<h2>Coverage</h2>
-    <p>Every added or removed line in the commit, and the node that explains it. Checked by the page generator, not by hand.</p>
-    <table class="cov"><tr><th>File</th><th>Changed lines</th><th>Nodes</th><th>Explained</th></tr>${rows}</table>
-    <p style="color:var(--muted);font-size:.85rem">${total} changed lines in ${DATA.coverage.length} files.${contextFiles.length ? " Unchanged context shown: " + contextFiles.join(", ") + "." : ""}</p>
-    ${unrelated ? `<h3 style="font-size:.95rem">Not part of this review</h3><p style="font-size:.85rem;color:var(--muted)">Changes in the working tree that belong to other work, left untouched:</p><ul style="font-size:.85rem">${unrelated}</ul>` : ""}
-    <p style="font-size:.8rem;color:var(--muted)">Built ${esc(DATA.meta.built)} from ${esc(DATA.meta.source)} · diff ${DATA.meta.fingerprint.slice(0, 12)}</p>`;
-}
-
-// ---- right-click level menu ----
-function closeMenu() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
-function openLevelMenu(node, lensId, x, y) {
-  closeMenu();
-  const lens = lensById[lensId];
-  const menu = document.createElement("div");
-  menu.className = "menu";
-  menu.innerHTML = `<div class="mh">${esc(lens.name)} · jump to level</div>` + lens.levels.map((desc, i) => {
-    const l = i + 1, written = !!lensLevel(node, lensId, l);
-    return `<button data-menu-level="${l}">L${l} · ${esc(desc)} <small>${written ? "written" : "ask ↗"}</small></button>`;
-  }).join("");
-  document.body.appendChild(menu);
-  menu.style.left = Math.min(x, innerWidth - menu.offsetWidth - 8) + "px";
-  menu.style.top = Math.min(y, innerHeight - menu.offsetHeight - 8) + "px";
-  menu.querySelectorAll("[data-menu-level]").forEach(b => b.addEventListener("click", () => {
-    const l = +b.dataset.menuLevel;
-    closeMenu();
-    setLens(lensId, l);
-    // an unwritten level is requested straight away, so one right-click is enough
-    if (!lensLevel(node, lensId, l)) copy(lensRequest(node, lensId, l), `Request for ${lens.name} level ${l} copied. Paste it into Claude Code.`);
-  }));
-}
-function placeMenu(menu, x, y) {
-  document.body.appendChild(menu);
-  menu.style.left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8)) + "px";
-  menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + "px";
-}
-
-// ---- scoped lens menu: a code selection, one line, or one step ----
-function openCodeMenu(e, col) {
-  const sel = getSelection();
-  const selectedText = sel && !sel.isCollapsed && col.contains(sel.anchorNode) ? sel.toString().trim() : "";
-  let lines = selectedText ? [...col.querySelectorAll(".ln[data-key]")].filter(el => sel.containsNode(el, true)) : [];
-  if (!lines.length) {
-    const line = e.target.closest(".ln[data-key]");
-    if (line) lines = [line];
+  for (const el of box.querySelectorAll(".card")) {
+    const card = j.cast[el.dataset.card], at = places[el.dataset.card];
+    if (!at) { el.className = `card hidden k-${card.slot}`; continue; }
+    const appears = el.classList.contains("hidden"), indent = card.indent ? 16 : 0;
+    const [, state = "", l1, l2] = at.place;
+    if (appears) el.style.transition = "none";            // a new card fades in where it belongs, it doesn't fly in
+    el.className = `card k-${card.slot} ${state}${appears ? " hidden" : ""}`;
+    el.style.width = Math.min(width - 24 - indent, 236) + "px";
+    el.style.transform = `translate(${at.column * width + 12 + indent}px, ${HEAD + at.row * ROW}px)`;
+    el.querySelector(".l1").innerHTML = `<i>${card.what}</i>${l1 || card.l1}`;
+    el.querySelector(".l2").innerHTML = l2 || card.l2;
+    if (appears) { el.offsetWidth; el.style.transition = ""; el.classList.remove("hidden"); }
   }
-  if (!lines.length) return; // e.g. right-click on a note: keep the browser's own menu
-  e.preventDefault();
-  const ownerId = lines.map(l => l.dataset.owner).find(Boolean) || state.current;
-  if (!ownerId) { toast("These lines don't belong to a node."); return; }
-  const scope = { scope: true, ...scopeFromKeys(state.file, lines.map(l => l.dataset.key)), text: selectedText };
-  openScopedMenu(nodesById[ownerId], scope, e.clientX, e.clientY);
 }
-function openScopedMenu(node, scope, x, y) {
-  closeMenu();
-  const menu = document.createElement("div");
-  menu.className = "menu";
-  // a lens level counts as written for this scope when one of its notes touches these lines;
-  // Flow and Risk level 1 always cover the whole node
-  const coveredBy = (lensId, level) => {
-    const body = lensLevel(node, lensId, level);
-    if (!body) return null;
-    if (level === 1 && (lensId === "flow" || lensId === "risk")) return { whole: true };
-    const i = (body.notes || []).findIndex(nt => overlaps(nt, scope));
-    if (i >= 0) return { note: i };
-    return body.partial ? null : { whole: true };
+
+const MARK = { seen: "✓", counted: "✓", read: "○", unsure: "?" };
+function drawStep() {
+  const j = byId[S.j], lane = j.lanes[S.lane], s = lane.steps[S.i];
+  const last = S.i === lane.steps.length - 1, end = last && S.lane === "now", seen = S.seen[seenKey(S.j, S.lane)] || [];
+  drawStage(j, lane, s);
+  each(".dots button", (b, i) => b.className = [i === S.i && "on", seen.includes(i) && "seen", lane.steps[i].risk && lane.steps[i].risk.lvl === "warn" && "risky"].filter(Boolean).join(" "));
+  $("#prev").disabled = S.i === 0 && S.lane === lanesOf(j)[0];
+  $("#nextb").textContent = !last ? "Next →" : !end ? "See it now →" : S.back.length ? `Back to ${backLabel()} →` : "Next journey →";
+  $("#nextb").disabled = end && !S.back.length && !following();
+  $("#backto").innerHTML = S.back.length ? `<button class="backto" data-goback>← Back to ${backLabel()}</button>` : "";
+  if (end) drawDecision(); else $("#decide").innerHTML = "";
+
+  const r = s.risk;
+  $("#tale").innerHTML = `<h3>${s.title}</h3><p class="story">${phrases(s.story)}</p>
+    ${s.precise ? `<p class="cap">Precisely</p><p class="precise">${phrases(s.precise)}</p>` : ""}
+    <p class="ev ${s.evidence[0]}"><span class="m">${MARK[s.evidence[0]]}</span><span>${s.evidence[1]}${s.test ? ` <button class="link" id="testb">Show the test</button>` : ""}</span></p>
+    ${r ? `<div class="box ${r.lvl}"><b class="h">${r.h}</b>${r.t}${r.play ? ` <button class="link" data-jump='${JSON.stringify([r.play, "now", 0])}'>Play that what-if</button>` : ""}</div>` : ""}
+    ${last ? `<div class="end">${lane.end}</div>` : ""}`;
+  drawCode(s);
+  if (s.test) $("#testb").onclick = () => toggleTest(s.test);
+  wireColours();
+}
+function toggleTest(block) {
+  const open = $("#testcode");
+  $("#testb").textContent = open ? "Show the test" : "Hide the test";
+  if (open) return open.remove();
+  const d = document.createElement("div"); d.id = "testcode"; d.innerHTML = codeBlock(block, "plain");
+  $("#code").prepend(d); $("#main").scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---- code ---- */
+/* One line of code: names are clickable, and coloured parts wrap around them. */
+function codeText(src, n, links = [], from = 0) {
+  const text = sources[src].lines[n - 1] || "", names = sources[src].names[n] || [];
+  const withNames = (a, b) => {
+    let out = "", at = a;
+    for (let i = 0; i < names.length; i += 3) {
+      const x = Math.max(names[i], a), y = Math.min(names[i] + names[i + 1], b), id = names[i + 2];
+      if (x >= y || x < at) continue;
+      out += esc(text.slice(at, x)) + `<span class="nm${refs[id].k === "unknown" && refs[id].made == null ? " u" : ""}" data-ref="${id}" data-ln="${n}">${esc(text.slice(x, y))}</span>`;
+      at = y;
+    }
+    return out + esc(text.slice(at, b));
   };
-  let html = `<div class="mh">${node.num} · ${esc(scope.label ? scope.label + " · " : "")}${esc(scopeText(scope))}</div>`;
-  if (scope.text) html += `<div class="sel" title="${esc(scope.text)}">${esc(scope.text)}</div><button data-copy-sel>Copy selection</button><hr>`;
-  html += DATA.lenses.map(lens => `<div class="lensrow"><span class="name">${esc(lens.name)}</span>${
-    lens.levels.map((desc, i) => {
-      const covered = coveredBy(lens.id, i + 1);
-      return `<button data-scope-lens="${lens.id}" data-scope-level="${i + 1}" class="${covered ? "written" : ""}" title="L${i + 1} · ${esc(desc)}${covered ? " · open" : " · ask ↗"}">L${i + 1}${covered ? "" : " ↗"}</button>`;
-    }).join("")}</div>`).join("");
-  menu.innerHTML = html;
-  placeMenu(menu, x, y);
-  const copySel = menu.querySelector("[data-copy-sel]");
-  if (copySel) copySel.addEventListener("click", () => { closeMenu(); copy(scope.text, "Selection copied."); });
-  menu.querySelectorAll("[data-scope-lens]").forEach(b => b.addEventListener("click", () => {
-    const lensId = b.dataset.scopeLens, level = +b.dataset.scopeLevel, lens = lensById[lensId];
-    const covered = coveredBy(lensId, level);
-    closeMenu();
-    if (covered) {
-      if (state.current !== node.id) selectNode(node.id);
-      setLens(lensId, level);
-      if (covered.note !== undefined) scrollToNote(covered.note);
-      return;
-    }
-    copy(lensRequest(node, lensId, level, scope), `Request for ${lens.name} level ${level} on ${scopeText(scope)} copied. Paste it into Claude Code.`);
-  }));
-}
-document.addEventListener("click", e => { if (!e.target.closest(".menu")) closeMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
-
-// ---- navigation ----
-function setLens(lensId, level) {
-  remember();
-  state.lens = lensId; state.level = level;
-  resumePlace();
-  render();
-}
-// Opens a node where you left it. A code-line click passes an exact Flow step instead.
-function selectNode(id, step = null, file = null) {
-  remember();
-  mStop(); state.tab = "review"; state.view = "node"; state.current = id; state.visited[id] = true;
-  if (step === null) {
-    const p = placeOf(id), ok = lensLevel(nodesById[id], p.lens, p.level);
-    state.lens = ok ? p.lens : "flow"; state.level = ok ? p.level : 1;
-    resumePlace();
-  } else {
-    state.lens = "flow"; state.level = 1; state.step = step; state.showAll = false;
-    const s = nodesById[id].flow[step];
-    state.file = file || (s && s.f) || null;
+  let out = "", at = from;
+  for (const { c, a, z } of links.map(([c, part]) => ({ c, a: text.indexOf(part), z: text.indexOf(part) + part.length })).sort((x, y) => x.a - y.a)) {
+    if (a < at) continue;
+    out += withNames(at, a) + `<span class="k k-${colours[c].slot}" data-k="${c}" tabindex="0">${withNames(a, z)}</span>`;
+    at = z;
   }
-  render();
+  return out + withNames(at, text.length);
 }
-function stepForward() {
-  const node = nodesById[state.current], steps = (currentContent() || {}).steps;
-  if (steps && state.step < steps.length - 1) { state.step++; state.file = steps[state.step].f; render(); }
-  else { const n = tourOrder[tourOrder.indexOf(node.id) + 1]; if (n) selectNode(n); }
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const indentOf = (src, a, b) => { const all = range(a, b).map(n => sources[src].lines[n - 1]).filter(t => t && t.trim()).map(t => t.match(/^\s*/)[0].length); return all.length ? Math.min(...all) : 0; };
+const lineCells = (src, n, indent, links) => `<span class="g b" data-line="${src}:${n}" title="What is this line?">${n}</span><span class="s">${codeText(src, n, links, (sources[src].lines[n - 1] || "").trim() ? indent : 0) || " "}</span>`;
+
+function crumbs(b) {
+  if (!b.path) return b.cls ? `<div class="crumbs">At the top of the class ${esc(b.cls)}</div>` : "";
+  const chain = b.path.chain.map((id, i, all) => `<button data-ref="${id}" class="${i === all.length - 1 ? "here" : ""}" title="${plain((refs[id].w || [""])[0])}">${esc(refs[id].n)}</button>`);
+  return `<div class="crumbs" title="Who calls whom, from the outside in">${b.path.up ? `<span>called from ${b.path.up} places ›</span>` : ""}${chain.join("<span>›</span>")}</div>`;
 }
-function stepBack() {
-  const steps = (currentContent() || {}).steps;
-  if (steps && state.step > 0) { state.step--; state.file = steps[state.step].f; render(); }
+function codeBlock(b, cls = "") {
+  const s = sources[b.src], side = s.side === "n" ? "now" : "before", indent = indentOf(b.src, b.a, b.b);
+  const rows = range(b.a, b.b).map(n => {
+    const links = b.links[n] || [], fold = b.folds.find(f => f[0] <= n && n <= f[1]);
+    return (fold && fold[0] === n ? `<button class="fold" data-from="${fold[0]}" data-to="${fold[1]}">Show lines ${fold[0]} to ${fold[1]}: ${fold[2]}</button>` : "") +
+      `<div class="cl ${s.side} ${changedIn[b.src].has(n) ? "c" : ""} ${links.length ? "f" : ""}" data-n="${n}" ${fold ? "hidden" : ""} data-keys="${links.map(l => l[0]).join(" ")}">${lineCells(b.src, n, indent, links)}</div>`;
+  }).join("");
+  return `<div class="cb" data-src="${b.src}"><div class="h"><b title="${esc(s.path)}">${breakable(s.file)}</b><span class="r">${b.a === b.b ? `line ${b.a}` : `lines ${b.a} to ${b.b}`}</span>
+    ${s.context ? `<span class="side x">for context</span>` : `<span class="side ${s.side}">${side}</span>`}<span class="sp"></span><button data-copy>Copy with location</button></div>
+    ${crumbs(b)}<div class="lines ${cls || (Object.keys(b.links).length ? "" : "plain")}">${rows}</div></div>`;
 }
-function progress() {
-  const total = DATA.nodes.length;
-  const visited = DATA.nodes.filter(n => state.visited[n.id]).length;
-  const decided = DATA.nodes.filter(n => { const s = decisionOf(n).status; return s && s !== "reopened"; }).length;
-  const open = DATA.nodes.filter(n => n.decision && !["accepted", "deferred", "skipped", "change", "question"].includes(decisionOf(n).status)).length;
-  const reopened = DATA.nodes.filter(n => decisionOf(n).status === "reopened").length;
-  $("progress").innerHTML = `<span><b>${visited}</b>/${total} explored</span><span><b>${decided}</b>/${total} decided</span>${open ? `<span>⚠ <b>${open}</b> open decision</span>` : ""}${reopened ? `<span>↺ <b>${reopened}</b> reopened</span>` : ""}`;
+function drawCode(s) {
+  const old = s.was && typeof s.was === "object", c = $("#code");
+  const was = !s.was ? "" : !old ? `<p class="newcode">${s.was}</p>`
+    : `<p class="newcode"><button id="oldb">${showOld ? "Hide" : "Show"} what was here before</button></p>${showOld ? codeBlock(s.was, "plain") : ""}`;
+  const also = s.also.length ? `<div class="also"><p class="cap">Also part of this step</p>${s.also.map((a, i) => a.file ? `<button class="link" data-file="${a.file}">${breakable(fileName(a.file))}</button> <span>${a.why}</span><br>`
+    : `<button class="link" data-also="${i}">${sources[a.src].side === "o" ? "old " : ""}lines ${a.a} to ${a.b}</button> <span>${a.why}</span><div></div>`).join("")}</div>` : "";
+  c.innerHTML = (s.code.length ? s.code.map(b => codeBlock(b)).join("") : `<div class="nocode">${s.nocode}</div>`) + was + also;
+  if (old) $("#oldb").onclick = () => { showOld = !showOld; drawCode(s); wireColours(); };
+  each("[data-also]", b => b.onclick = () => {
+    const box = b.nextElementSibling.nextElementSibling, a = s.also[b.dataset.also];
+    box.innerHTML = box.innerHTML ? "" : codeBlock({ ...a, links: {}, folds: [], path: null, cls: null }, "plain");
+  });
 }
-function render() {
-  const motionTab = !!DATA.motion && state.tab === "motion";
-  $("motion").hidden = !motionTab;
-  document.querySelector("main").hidden = motionTab;
-  document.querySelectorAll("#viewtabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === (motionTab ? "motion" : "review")));
-  if (motionTab) drawMotion();
-  else { drawMap(); drawExplain(); drawCode(); remember(); }
-  progress();
+function snippet(block, rows) {
+  const s = sources[block.dataset.src], a = rows[0].dataset.n, z = rows.at(-1).dataset.n;
+  return `${s.path}:${a}${a === z ? "" : "-" + z} (${s.side === "n" ? "now" : "before"}) · Review ${meta.id}, ${nameWithTitle(here())}\n\`\`\`\n${rows.map(l => l.querySelector(".s").textContent).join("\n")}\n\`\`\`\n`;
 }
 
-function decisionsText() {
-  const label = { reopened: "↺ reopened (code changed since decision)", accepted: "✓ accepted", question: "? question", change: "✎ change requested", deferred: "⏸ deferred", skipped: "↷ skipped" };
-  const lines = [`Review ${DATA.meta.id}: decisions (diff ${DATA.meta.fingerprint.slice(0, 8)})`];
-  for (const n of DATA.nodes) {
-    const d = decisionOf(n);
-    lines.push(`${n.num} ${n.label}: ${d.status ? label[d.status] : "no decision yet"}${d.note ? `\n   note: ${d.note.replace(/\n/g, "\n   ")}` : ""}`);
-  }
-  return lines.join("\n");
+/* ---- colours: hover lights up one colour everywhere, a click keeps it ---- */
+function light(k) {
+  lit = k;
+  $("#main").classList.toggle("hot", !!k);
+  each("#main .lit", e => e.classList.remove("lit"));
+  if (k) each(`#main [data-k="${k}"], #main .cl[data-keys~="${k}"]`, e => e.classList.add("lit"));
 }
-
-$("title").textContent = DATA.meta.title;
-$("subtitle").title = $("subtitle").textContent = `${DATA.meta.subject} · ${DATA.meta.source} · built ${DATA.meta.built} · diff ${DATA.meta.fingerprint.slice(0, 8)}`;
-$("btnOverview").addEventListener("click", () => { remember(); state.tab = "review"; state.view = "overview"; state.current = null; render(); save(); });
-$("btnCoverage").addEventListener("click", () => { remember(); state.tab = "review"; state.view = "coverage"; state.current = null; render(); save(); });
-$("btnCopy").addEventListener("click", () => copy(decisionsText(), "Decisions copied. Paste them into Claude Code."));
-$("btnTour").addEventListener("click", () => selectNode(tourOrder[0]));
-$("btnReset").addEventListener("click", () => { if (confirm("Forget visited nodes, decisions and where you were?")) { state.visited = {}; state.decisions = {}; state.places = {}; save(); render(); } });
-$("btnTheme").addEventListener("click", () => {
-  const r = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const now = r.dataset.theme || (dark ? "dark" : "light");
-  r.dataset.theme = now === "dark" ? "light" : "dark";
-});
-document.addEventListener("keydown", e => {
-  if (e.target.tagName === "TEXTAREA") return;
-  if (DATA.motion && state.tab === "motion") {
-    if (e.key === "ArrowRight") { mStop(); mGo(state.motionUi.step + 1); }
-    else if (e.key === "ArrowLeft") { mStop(); mGo(state.motionUi.step - 1); }
-    else return;
-    e.preventDefault(); return;
-  }
-  if (!state.current) return;
-  const i = tourOrder.indexOf(state.current);
-  if (e.key === "ArrowRight") stepForward();
-  else if (e.key === "ArrowLeft") stepBack();
-  else if (e.key === "ArrowDown" && tourOrder[i + 1]) selectNode(tourOrder[i + 1]);
-  else if (e.key === "ArrowUp" && tourOrder[i - 1]) selectNode(tourOrder[i - 1]);
-  else return;
-  e.preventDefault();
-});
-
-// ---- data in motion ----
-// A steppable illustration: tokens (one colour per entity, one shape per role) move through columns.
-// Each step is a few actions; the states below are replayed from step 1, per lane and per example.
-const M = DATA.motion;
-const M_VERBS = ["show", "move", "drop", "group", "pick", "merge", "set", "order", "hide"];
-const M_ROW = 44, M_TOP = 66, M_TRAY = 62, M_PAD = 10;
-const mCol = M ? Object.fromEntries(M.columns.map((c, i) => [c.id, i])) : {};
-const mEntity = M ? Object.fromEntries(M.entities.map((e, i) => [e.id, { ...e, c: i % 6 }])) : {};
-const mHasBefore = !!(M && M.steps.some(s => s.before));
-const mLanes = {}, mCache = {};
-let mTimer = null;
-const byExample = (v, ex) => v == null ? "" : typeof v === "string" ? v : (v[ex] ?? v["*"] ?? "");
-const mStepOfNode = id => M ? M.steps.findIndex(s => s.after && s.after.node === id) : -1;
-
-function mStates(lane, ex) {
-  const key = lane + ":" + ex;
-  if (mCache[key]) return mCache[key];
-  const exists = id => { const t = M.tokens[id]; return t && (!t.examples || t.examples.includes(ex)); };
-  const present = new Map();
-  let seq = 0;
-  return mCache[key] = M.steps.map((step, i) => {
-    const body = step[lane] || {};
-    for (const [id, t] of [...present]) if (t.leaving) present.delete(id);
-    const touched = new Set(), pick = new Set(), flash = new Set(), fresh = {};
-    for (const a of body.do || []) {
-      const verb = M_VERBS.find(v => v in a);
-      const ids = verb === "set" ? Object.keys(a.set) : [].concat(a[verb]);
-      for (const id of ids.filter(exists)) {
-        if (verb === "show") {
-          const d = M.tokens[id];
-          present.set(id, { id, entity: d.entity, l1: byExample(d.l1, ex), l2: byExample(d.l2, ex), dashed: d.dashed, col: a.at, seq: seq++ });
-          fresh[id] = a.from || null;
-        }
-        const t = present.get(id);
-        if (!t) continue;
-        touched.add(id);
-        if (verb === "move") Object.assign(t, { col: a.to, tray: false, group: null, seq: seq++ });
-        else if (verb === "drop") Object.assign(t, { col: a.to || t.col, tray: true, reason: byExample(a.reason, ex), group: null, seq: seq++ });
-        else if (verb === "group") t.group = byExample(a.label, ex);
-        else if (verb === "pick") pick.add(id);
-        else if (verb === "merge") { t.into = a.into; t.leaving = true; flash.add(a.into); touched.add(a.into); }
-        else if (verb === "set") {
-          const ch = a.set[id];
-          if ("l1" in ch) t.l1 = byExample(ch.l1, ex);
-          if ("l2" in ch) t.l2 = byExample(ch.l2, ex);
-          if (ch.flash) flash.add(id);
-        }
-        else if (verb === "order") t.seq = seq++;
-        else if (verb === "hide") Object.assign(t, { hidden: true, leaving: true });
-      }
-    }
-    // rows follow arrival order per column; the tray piles what was left behind
-    const all = [...present.values()].sort((a, b) => a.seq - b.seq), rows = {}, trays = {};
-    for (const t of all) {
-      if (t.into || t.hidden) continue;
-      if (t.tray) {
-        const tr = trays[t.col] || (trays[t.col] = { n: 0, reasons: [] });
-        t.row = tr.n++;
-        if (t.reason && !tr.reasons.includes(t.reason)) tr.reasons.push(t.reason);
-      } else t.row = rows[t.col] = (rows[t.col] ?? -1) + 1;
-    }
-    for (const t of all) if (t.into && present.get(t.into)) { const g = present.get(t.into); Object.assign(t, { col: g.col, row: g.row, tray: g.tray }); }
-    const frames = {};
-    for (const t of all) if (t.group && !t.tray && !t.into && !t.hidden) {
-      const f = frames[t.col + "|" + t.group] || (frames[t.col + "|" + t.group] = { col: mCol[t.col], label: t.group, r0: t.row, r1: t.row });
-      f.r0 = Math.min(f.r0, t.row); f.r1 = Math.max(f.r1, t.row);
-    }
-    const activeCols = [...touched].map(id => present.get(id)).filter(Boolean).map(t => mCol[t.col]);
-    return {
-      tokens: all.map(t => ({
-        id: t.id, entity: t.entity, l1: t.l1, l2: t.l2, col: mCol[t.col], row: t.row, tray: !!t.tray, dashed: t.dashed,
-        from: t.id in fresh ? fresh[t.id] : null,
-        cls: pick.has(t.id) ? "hi" : flash.has(t.id) ? "flash" : t.into ? "merge" : t.hidden ? "gone"
-          : t.tray ? "out" : (!touched.has(t.id) && i > 0 ? "dim" : ""),
-      })),
-      frames: Object.values(frames),
-      notes: Object.fromEntries(Object.entries(body.notes || {}).map(([c, v]) => [mCol[c], byExample(v, ex)])),
-      trays: Object.fromEntries(Object.entries(trays).map(([c, tr]) => [mCol[c], tr.reasons.join(" · ")])),
-      active: activeCols.length ? Math.max(...activeCols) : null,
+/* Brings the coloured code into view inside its own box; the page itself stays where it is. */
+function reveal(k) {
+  const marks = [...document.querySelectorAll(`#code .k[data-k="${k}"]`)], box = m => m.closest(".lines").getBoundingClientRect();
+  const visible = m => { const r = m.getBoundingClientRect(); return r.top >= box(m).top && r.bottom <= box(m).bottom; };
+  if (!marks.length || marks.some(visible)) return;
+  const b = marks[0].closest(".lines");
+  b.scrollTo({ top: b.scrollTop + marks[0].getBoundingClientRect().top - box(marks[0]).top - b.clientHeight / 2, behavior: "smooth" });
+}
+function wireColours() {
+  light(null);
+  each("#code .k", e => e.onkeydown = ev => { if (ev.key === "Enter") e.querySelector(".nm")?.click(); });
+  each("#tale .k, #code .k", e => {
+    const inText = !!e.closest("#tale");
+    e.onmouseenter = e.onfocus = () => { light(e.dataset.k); if (inText) reveal(e.dataset.k); };
+    e.onmouseleave = e.onblur = () => light(pinned);
+    if (inText) e.onclick = ev => {
+      ev.stopPropagation(); pinned = pinned === e.dataset.k ? null : e.dataset.k; light(pinned);
+      if (pinned) document.querySelector(`#code .k[data-k="${pinned}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
   });
 }
-function mLaneSize(lane) {
-  let rows = 0, tray = false;
-  for (const e of M.examples) for (const st of mStates(lane, e.id)) for (const t of st.tokens) {
-    if (t.tray) tray = true; else rows = Math.max(rows, t.row + 1);
-  }
-  return { rows, tray: tray ? M_TRAY : 0 };   // the "Left behind" strip only where something is left behind
-}
-function mLane(lane) {
-  if (mLanes[lane]) return mLanes[lane];
-  const el = document.createElement("div");
-  el.className = "m-lane";
-  const size = mLaneSize(lane);
-  el.style.height = (M_TOP + size.rows * M_ROW + size.tray + 8) + "px";
-  el.innerHTML = `<div class="m-active"></div><span class="m-lane-name">${lane === "after" ? (mHasBefore ? "After · this change" : "This change") : "Before · the old code"}</span>
-    ${size.tray ? `<div class="m-tray" style="height:${size.tray}px"><span class="m-tray-name">Left behind</span></div>` : ""}<div class="m-deco"></div>`;
-  return mLanes[lane] = { lane, el, toks: new Map(), pos: {} };
-}
-function mGeometry(L) {
-  const weights = M.columns.map(c => c.width || 1);
-  const unit = (L.el.clientWidth - 2 * M_PAD) / weights.reduce((a, b) => a + b, 0), xs = [];
-  let acc = M_PAD;
-  for (const w of weights) { xs.push(acc); acc += w * unit; }
-  return { x: c => xs[c], w: c => weights[c] * unit, h: L.el.clientHeight };
-}
-function mPlace(g, t) {
-  if (t.tray) return { x: g.x(t.col) + 8 + t.row * 7, y: g.h - M_TRAY + 20 + t.row * 3, w: g.w(t.col) - 30 };
-  return { x: g.x(t.col) + 6, y: M_TOP + t.row * M_ROW, w: g.w(t.col) - 12 };
-}
-function mDrawLane(L, st) {
-  const g = mGeometry(L), before = L.lane === "before";
-  const heads = M.columns.map((c, i) => {
-    const dead = before && c.before === null;
-    const text = before ? (dead ? "(not in the old code)" : c.before ?? c.after) : c.after;
-    return `<div class="m-head${dead ? " dead" : ""}" style="left:${g.x(i) + 6}px;width:${g.w(i) - 12}px" title="${esc(text)}">${esc(text)}<span class="note">${esc(st.notes[i] || "")}</span></div>`
-      + (i ? `<div class="m-sep" style="left:${g.x(i)}px"></div>` : "")
-      + (dead && c.missing ? `<div class="m-hole" style="left:${g.x(i) + 6}px;top:${M_TOP}px;width:${g.w(i) - 12}px;height:${2 * M_ROW - 6}px">${esc(c.missing)}</div>` : "");
-  }).join("");
-  const frames = st.frames.map(f => `<div class="m-frame" title="${esc(f.label)}" style="left:${g.x(f.col) + 2}px;top:${M_TOP + f.r0 * M_ROW - 4}px;width:${g.w(f.col) - 4}px;height:${(f.r1 - f.r0 + 1) * M_ROW}px"></div>`).join("");
-  const trays = Object.entries(st.trays).map(([c, text]) => `<div class="m-tray-label" style="left:${g.x(+c) + 8}px;top:${g.h - M_TRAY + 3}px">${esc(text)}</div>`).join("");
-  L.el.querySelector(".m-deco").innerHTML = heads + frames + trays;
-  const active = L.el.querySelector(".m-active");
-  active.style.display = st.active == null ? "none" : "";
-  if (st.active != null) { active.style.left = g.x(st.active) + "px"; active.style.width = g.w(st.active) + "px"; }
 
-  // tokens that stay move, new ones fade in from where they come from, the rest fade out
-  const seen = new Set();
-  for (const t of st.tokens) {
-    seen.add(t.id);
-    const p = mPlace(g, t), ent = mEntity[t.entity];
-    let el = L.toks.get(t.id);
-    if (!el) {
-      el = document.createElement("div");
-      L.el.appendChild(el); L.toks.set(t.id, el);
-      const start = t.from && L.pos[t.from] ? L.pos[t.from] : t.from in mCol ? mPlace(g, { col: mCol[t.from], row: 0 }) : p;
-      el.style.transition = "none";
-      el.style.transform = `translate(${start.x}px, ${start.y}px)`; el.style.width = start.w + "px"; el.style.opacity = 0;
-      void el.offsetWidth;
-      el.style.transition = ""; el.style.opacity = "";
-    } else if (/flash/.test(t.cls) && el.classList.contains("flash")) { el.classList.remove("flash"); void el.offsetWidth; }
-    el.className = `m-tok m-c${ent.c} s-${ent.shape || "row"}${t.dashed ? " dashed" : ""} ${t.cls}`;
-    el.innerHTML = `<div class="l1"><span class="kind">${esc(ent.name)}</span>${esc(t.l1)}</div><div class="l2">${esc(t.l2)}</div>`;
-    el.title = `${ent.name}: ${t.l1} · ${t.l2}`;
-    el.style.transform = `translate(${p.x}px, ${p.y}px)` + (/merge/.test(t.cls) ? " scale(.7)" : "");
-    el.style.width = p.w + "px";
-    L.pos[t.id] = p;
-  }
-  for (const [id, el] of L.toks) if (!seen.has(id)) {
-    el.classList.add("gone"); L.toks.delete(id); delete L.pos[id];
-    setTimeout(() => el.remove(), 500);
-  }
+/* ---- decisions ---- */
+/* How much of a journey was opened, before and now together. A new revision starts from zero again. */
+function openedOf(j) {
+  const steps = lanesOf(j).flatMap(lane => j.lanes[lane].steps.map((_, i) => (S.seen[seenKey(j.id, lane)] || []).includes(i)));
+  return { opened: steps.filter(Boolean).length, all: steps.length };
 }
-function mCard(lane) {
-  const ex = state.motionUi.example, body = M.steps[state.motionUi.step][lane] || {};
-  const node = body.node && nodesById[body.node];
-  const refs = (body.refs || []).map(r => `<details class="m-ref" open><summary><b>${esc(r.file)}</b> · lines ${r.a}–${r.b}<span class="m-side ${r.side}">${r.side === "new" ? "after" : "before"}</span></summary>`
-    + `<pre>${r.lines.map((l, i) => `<span><i>${r.a + i}</i>${esc(l)}</span>`).join("")}</pre></details>`).join("");
-  return `<div class="m-card"><div class="which">${lane === "after" ? (mHasBefore ? "After · this change" : "This change") : "Before · the old code"}</div>
-    <h3>${body.title || ""}</h3><p>${byExample(body.text, ex)}</p>
-    ${node ? `<p style="font-size:.85rem">In the review: <button class="link" data-goto-node="${node.id}">${node.num} ${esc(node.label)}</button></p>` : ""}
-    ${refs || `<p style="color:var(--muted);font-size:.85rem">${esc(byExample(body.none, ex))}</p>`}</div>`;
+function openedText(j) {
+  const { opened, all } = openedOf(j);
+  return opened === all ? "You opened every step." : `You opened ${opened} of ${all} steps${lanesOf(j).length > 1 ? ", before and now together" : ""}.`;
 }
-function mShell() {
-  const sec = $("motion");
-  const examples = M.examples.length > 1 ? `<div><span class="m-label">Example</span><span class="m-seg">${M.examples.map(e => `<button data-ex="${e.id}">${esc(e.label || e.id)}</button>`).join("")}</span></div>` : "";
-  const views = mHasBefore ? `<div><span class="m-label">Code</span><span class="m-seg"><button data-mview="after">After</button><button data-mview="before">Before</button><button data-mview="compare">Before vs After</button></span></div>` : "";
-  const legend = M.entities.map((e, i) => `<span class="m-tok m-c${i % 6} s-${e.shape || "row"}">${esc(e.name)}</span>`).join("");
-  sec.innerHTML = `<div class="m-controls">${examples}${views}
-      <div class="m-stepper"><button id="mPrev" title="Previous (←)">←</button><span class="count" id="mCount"></span><button id="mNext" title="Next (→)">→</button>
-      <button id="mPlay" title="Play from here">▶</button><input type="range" id="mScrub" min="0" max="${M.steps.length - 1}" step="1" aria-label="Step"></div></div>
-    <div class="m-legend">${legend}<span>${M.legend ? esc(M.legend) + " · " : ""}yellow ring: what this step decides</span></div>
-    <p class="m-honest">An illustration of the code with example data. The page doesn't run code; every step names the exact lines it shows.</p>
-    <div class="m-stage" id="mStage"></div><div class="m-explain" id="mExplain"></div>`;
-  $("mPrev").onclick = () => { mStop(); mGo(state.motionUi.step - 1); };
-  $("mNext").onclick = () => { mStop(); mGo(state.motionUi.step + 1); };
-  $("mScrub").oninput = e => { mStop(); mGo(+e.target.value); };
-  $("mPlay").onclick = () => {
-    if (mTimer) { mStop(); drawMotion(); return; }
-    if (state.motionUi.step >= M.steps.length - 1) state.motionUi.step = -1;
-    mTimer = setInterval(() => { if (state.motionUi.step >= M.steps.length - 1) { mStop(); drawMotion(); } else mGo(state.motionUi.step + 1); }, 2400);
-    mGo(state.motionUi.step + 1);
+function drawDecision() {
+  const j = byId[S.j], d = decisionOf(j), tall = j.options.some(o => o.hint), on = o => d && !d.reopened && d.option === o;
+  $("#decide").innerHTML = `<div class="decide"><h3>${j.question}</h3><p class="opened">${openedText(j)}</p>
+    ${d && d.reopened ? `<p class="reopened">↺ You chose “${d.option.label}”, but this part changed since then. Please decide again.</p>` : ""}
+    <div class="opts ${tall ? "tall" : ""}">${j.options.map(o => `<button data-o="${o.id}" class="${on(o) ? "on" : ""}" aria-pressed="${!!on(o)}">${o.label}${o.hint ? `<small>${o.hint}</small>` : ""}</button>`).join("")}</div>
+    <textarea placeholder="A note for chat (optional)" aria-label="Note">${esc(S.note[j.id] || "")}</textarea></div>`;
+  each("[data-o]", (b, i) => b.onclick = () => {
+    if (on(j.options[i])) delete S.dec[j.id]; else S.dec[j.id] = { o: b.dataset.o, rev: j.rev };
+    save(); drawDecision(); drawNav();
+  });
+  $("#decide textarea").oninput = e => { S.note[j.id] = e.target.value; save(); };
+}
+function decisionsText() {
+  const line = j => { const d = decisionOf(j), { opened, all } = openedOf(j), text = html => new DOMParser().parseFromString(html, "text/html").body.textContent;
+    return `${j.num}. ${text(j.title)}: ${!d ? "not decided yet" : d.reopened ? "reopened, not decided again" : text(d.option.label)} (opened ${opened} of ${count(all, "step")})${S.note[j.id] ? `\n   Note: ${S.note[j.id]}` : ""}`; };
+  return `Review ${meta.id}: decisions (diff ${meta.fingerprint.slice(0, 12)})\n${journeys.map(line).join("\n")}`;
+}
+
+/* ---- the background of a name: one pop-up, one hop at a time ---- */
+let trail = [];                                           // the pop-ups you came through: {ref} for a name, {src, n} for a line
+let said = "";                                            // the open pop-up's own sentence, so a hop to the same thing doesn't repeat it
+const wordsOf = r => r.w && r.w[0] !== said ? `<small>${r.w[0]}</small>` : "";
+const methodName = r => r.m != null ? refs[r.m].n : null;
+const hop = id => `<button class="hop" data-ref="${id}">${esc(refs[id].n)}</button>`;
+const lineLink = (src, n) => `<button class="at" data-peek="${src}:${n}">line ${n}</button>`;
+const lineLinks = (src, all, most) => all.slice(0, most).map(n => lineLink(src, n)).join(", ") + (all.length > most ? ` and ${all.length - most} more` : "");
+const there = id => `there ${said && (refs[id].w || [])[0] === said ? "also " : ""}called ${hop(id)}`;
+const owner = (id, otherwise) => esc(methodName(refs[id]) || otherwise);
+const HOW = {
+  from: {
+    "result kept in": id => `result of ${hop(id)}`, "used to make": id => `made with ${hop(id)}`,
+    "handed back as": id => `handed back by ${owner(id, "this class")}, ${there(id)}`, "handed back via": id => `worked out from ${hop(id)}`,
+    "passed to": id => methodName(refs[id]) ? `given by ${owner(id)}, ${there(id)}` : `given: ${hop(id)}`,
+    "read into": id => `read from the query, column ${hop(id)}`, "fills": id => `filled with ${hop(id)}`,
+    "column of": id => `column of ${hop(id)}`, "short name for": id => `short for ${hop(id)}`,
+  },
+  to: {
+    "result kept in": id => `kept in ${hop(id)}`, "used to make": id => `helps make ${hop(id)}`,
+    "handed back as": id => `handed back to ${owner(id, "its caller")}, ${there(id)}`, "handed back via": id => `helps work out ${hop(id)} in ${owner(id, "its caller")}`,
+    "passed to": id => `goes into ${owner(id, "another method")}, ${there(id)}`, "read into": id => `read into ${hop(id)}`,
+    "fills": id => `goes into the query as ${hop(id)}`, "column of": id => `column ${hop(id)}`, "short name for": id => `also written as ${hop(id)}`,
+  },
+};
+const flows = (r, dir) => (r[dir] || []).map(([id, line, how]) => `${HOW[dir][how](id)} · ${lineLink(r.src, line)}${wordsOf(refs[id])}`);
+function list(title, items, most = 5) {
+  if (!items.length) return "";
+  const ul = part => `<ul>${part.map(h => `<li>${h}</li>`).join("")}</ul>`;
+  return `<h5>${title}</h5>${ul(items.slice(0, most))}${items.length > most ? `<details class="note"><summary>${items.length - most} more</summary>${ul(items.slice(most))}</details>` : ""}`;
+}
+const KIND = { field: "Field of this class", unknown: "Made somewhere else", type: "Small type in this file", name: "Name" };
+const kindOf = r => KIND[r.k] || r.k[0].toUpperCase() + r.k.slice(1);
+
+function nameHtml(id) {
+  const r = refs[id], method = methodName(r);
+  said = (r.w || [""])[0];
+  const head = `<h4>${esc(r.n)}</h4>${r.w ? `<p class="words">${r.w[0]}${r.w[1] ? ` <span class="val">In this story: <b>${r.w[1]}</b></span>` : ""}</p>` : ""}`;
+  if (r.k === "unknown") return head + elsewhereHtml(r);
+  if (r.k === "name") return head + `<p class="note">For this kind of file the page doesn't follow names, it only shows where the same name appears: ${lineLinks(r.src, [r.d, ...(r.uses || [])], 12)}.</p>`;
+  if (r.k === "method") return head + methodHtml(r);
+  const verb = r.k === "parameter" ? "Arrives" : /table|column/.test(r.k) ? "First seen" : r.k.startsWith("value") ? "Filled" : "Made";
+  const shown = new Set([r.d, ...[...(r.from || []), ...(r.to || [])].map(x => x[1])]), rest = (r.uses || []).filter(n => !shown.has(n));
+  return head + `<p class="note">${verb} on ${lineLink(r.src, r.d)}${method ? ` in ${hop(r.m)}` : ""}.</p>` +
+    (r.sure === false ? `<p class="note maybe">Probably. This name is made more than once in ${esc(method || "this class")}, and the page picked the nearest one above.</p>` : "") +
+    list("Comes from", flows(r, "from")) + list(r.k === "table" ? "Columns used" : "Goes to", flows(r, "to")) +
+    (rest.length ? `<p class="note">Also on ${lineLinks(r.src, rest, 10)}.</p>` : "");
+}
+function elsewhereHtml(r) {
+  const made = r.made != null ? refs[r.made] : null, lines = [r.d, ...(r.uses || [])];
+  return (made ? `<p class="note">Probably the ${esc(made.k)} ${hop(r.made)} from <b>${esc(sources[made.src].file)}</b>.</p>${wordsOf(made)}`
+    : `<p class="note">This page doesn't know where this name is made. It may come from a file outside this review, or from .NET.</p>`) +
+    `<p class="note">In this file it's on ${lineLinks(r.src, lines, 12)}.</p>`;
+}
+function methodHtml(r) {
+  const outside = r.out || { places: [], tests: 0 };
+  const callers = r.callers
+    ? list("Called by", r.callers.map(([id, n]) => `${hop(id)} · ${lineLink(refs[id].src, n)}${wordsOf(refs[id])}`))
+    : list(outside.sure ? "Started from" : "Probably started from", [
+      ...outside.places.map(([file, n, off, src]) => `${esc(file)} · ${src ? lineLink(src, n) : `line ${n}`}${off ? `<small class="maybe">This line is commented out, so it doesn't run.</small>` : ""}`),
+      ...(outside.tests ? [`${count(outside.tests, "place")} in the tests`] : [])]) || `<p class="note">The page found nothing that calls it.</p>`;
+  return (r.doc ? `<p class="note">Comment in the code: ${esc(r.doc)}</p>` : "") +
+    (r.b ? `<p class="note"><button class="at" data-peek="${r.src}:${r.a}:${r.b}">Show the whole method</button> (${count(r.b - r.a + 1, "line")})</p>` : "") +
+    callers + list("What comes out", flows(r, "to")) +
+    list("Calls", (r.calls || []).map(([id, n]) => `${hop(id)} · ${lineLink(refs[id].src, n)}${wordsOf(refs[id])}`), 4);
+}
+function lineHtml(src, n) {
+  said = "";
+  const s = sources[src], method = s.methods.find(m => m[0] <= n && n <= m[1]), names = s.names[n] || [];
+  const ids = [...new Set(names.filter((_, i) => i % 3 === 2))].filter(id => refs[id].k !== "unknown" && !(method && id === method[2]));
+  const change = !changedIn[src].has(n) ? "Not changed by this work." : s.side === "n" ? "New or changed in this work." : "Removed or changed in this work.";
+  return `<h4>Line ${n}</h4><p class="note">${change}</p>${method ? `<p class="note">Part of ${hop(method[2])}</p>${wordsOf(refs[method[2]])}` : ""}
+    <div class="peek">${peekHtml(src, n - 3, n + 3, n)}</div>` + list("Names on this line", ids.map(id => `${hop(id)} <span class="note">${refs[id].k}</span>${wordsOf(refs[id])}`), 6);
+}
+function peekHtml(src, a, b, mark) {
+  a = Math.max(1, a); b = Math.min(sources[src].lines.length, b);
+  const indent = indentOf(src, a, b);
+  return `<div class="lines">${range(a, b).map(n => `<div class="cl ${n === mark ? "f" : ""}">${lineCells(src, n, indent, [])}</div>`).join("")}</div>`;
+}
+/* Steps that show a line, the ones that colour it first. */
+function stepsWithLine(src, n) {
+  const found = [];
+  for (const j of journeys) for (const lane of lanesOf(j)) j.lanes[lane].steps.forEach((s, i) => {
+    const block = s.code.find(b => b.src === src && b.a <= n && n <= b.b);
+    if (block) found.push({ place: [j.id, lane, i], coloured: !!block.links[n] });
+  });
+  return found.sort((a, b) => b.coloured - a.coloured).map(f => f.place);
+}
+const placeInCode = e => e.ref != null ? [refs[e.ref].src, refs[e.ref].d || refs[e.ref].a] : [e.src, e.n];
+const inReview = (src, n) => { const s = sources[src], f = DATA.files.find(f => f.key === s.key); return !!f && f.lines.some(l => (s.side === "o" ? l.o : l.n) === n); };
+
+function showPop(anchor) {
+  const e = trail.at(-1), p = $("#pop"), [src, n] = placeInCode(e), r = e.ref != null ? refs[e.ref] : null, s = sources[src];
+  const steps = (r ? r.st || [] : stepsWithLine(src, n)).filter(x => S.file || String(x) !== String(here())).slice(0, 3);
+  p.innerHTML = `<div class="top">${trail.length > 1 ? `<button data-popback>← Back</button>` : ""}<span class="kind">${r ? kindOf(r) : "Line of code"} · ${esc(s.file)}${s.side === "o" ? " (before)" : ""}</span><button data-close aria-label="Close">✕</button></div>
+    ${r ? nameHtml(e.ref) : lineHtml(src, n)}
+    <div class="foot">${steps.map(x => `<button data-jump='${JSON.stringify(x)}'>Open ${nameWithTitle(x)}</button>`).join("")}${inReview(src, n) ? `<button data-file-at="${src}:${n}">Show in file</button>` : ""}<button data-ask>Ask in chat</button></div>`;
+  p.hidden = false; p.scrollTop = 0;
+  placePop(p, anchor);
+}
+/* Under the name if it fits, otherwise next to it, so the line you asked about stays readable. */
+function placePop(p, anchor) {
+  const edge = 12, w = p.offsetWidth, h = p.offsetHeight, lowest = Math.max(edge, innerHeight - h - edge);
+  if (!anchor) { if (p.getBoundingClientRect().bottom > innerHeight - edge) p.style.top = lowest + "px"; return; }
+  let x = Math.min(anchor.left, innerWidth - w - edge), y = anchor.bottom + 8;
+  if (y + h > innerHeight - edge) {
+    if (anchor.top - edge > h) y = anchor.top - h - 8;
+    else { y = lowest; x = anchor.left - w - 14 > edge ? anchor.left - w - 14 : Math.min(anchor.right + 14, innerWidth - w - edge); }
+  }
+  p.style.left = Math.max(edge, x) + "px"; p.style.top = y + "px";
+}
+function closePop() { $("#pop").hidden = true; trail = []; each(".asked", e => e.classList.remove("asked")); }
+function ask(entry, el) {
+  const inside = el.closest("#pop");
+  if (!inside) { closePop(); el.classList.add("asked"); }
+  trail.push(entry); showPop(inside ? null : el.getBoundingClientRect());
+  $("#pop").focus({ preventScroll: true });
+}
+function questionText(e) {
+  const [src, n] = placeInCode(e), s = sources[src], r = e.ref != null ? refs[e.ref] : null;
+  const a = Math.max(1, n - 2), b = Math.min(s.lines.length, n + 2), indent = indentOf(src, a, b);
+  const text = html => { const d = document.createElement("div"); d.innerHTML = html.replace(/<small[\s\S]*?<\/small>/g, ""); return d.textContent.trim(); };
+  const flow = (title, dir) => r && r[dir] ? `${title}: ${flows(r, dir).slice(0, 5).map(text).join("; ")}\n` : "";
+  return `Review ${meta.id} · ${nameOf(here())} · About ${r ? `${r.n} (${r.k})` : "this line"} in ${s.path}:${n} (${s.side === "n" ? "now" : "before"})\n${flow("Comes from", "from")}${flow("Goes to", "to")}` +
+    `\`\`\`\n${range(a, b).map(i => s.lines[i - 1].slice(indent)).join("\n")}\n\`\`\`\nMy question: `;
+}
+/* Shows a few lines right under the link that asked for them; the same link closes them again. */
+function togglePeek(link) {
+  const row = link.closest("li, p"), key = link.dataset.peek, [src, a, b] = key.split(":");
+  const open = row.tagName === "LI" ? row.querySelector(".peek") : row.nextElementSibling?.matches(".peek[data-for]") ? row.nextElementSibling : null;
+  open?.remove();
+  if (open?.dataset.for === key) return;
+  const d = document.createElement("div"); d.className = "peek"; d.dataset.for = key;
+  d.innerHTML = b ? peekHtml(src, +a, +b) : peekHtml(src, a - 3, +a + 3, +a);
+  if (row.tagName === "LI") row.append(d); else row.after(d);
+  d.scrollIntoView({ block: "nearest" });
+}
+
+/* ---- whole files, side by side ---- */
+function openFile(key, line) {
+  closePop(); S.file = key; save(); drawNav(); drawFile();
+  const row = line && document.querySelector(`.sr [data-line="${line}"]`)?.closest(".sr");
+  if (row) { row.scrollIntoView({ block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 2500); }
+}
+function drawFile() {
+  const f = DATA.files.find(x => x.key === S.file), rows = [];
+  let previous = "";
+  const cell = (side, l) => {
+    const src = `${f.key}.${side}`, n = l && l[side], cls = !l ? "" : l.t === "del" ? "del" : l.t === "add" ? "add" : "";
+    return `<span class="g ${n ? "b" : ""}" ${n ? `data-line="${src}:${n}"` : ""}>${n || ""}</span><span class="s ${cls}">${!l ? "" : sources[src] ? codeText(src, n) : esc(l.s)}</span>`;
   };
-  sec.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { state.motionUi.example = b.dataset.ex; drawMotion(); save(); });
-  sec.querySelectorAll("[data-mview]").forEach(b => b.onclick = () => { state.motionUi.view = b.dataset.mview; drawMotion(); save(); });
-  sec.dataset.built = "1";
-}
-function mGo(i) { state.motionUi.step = Math.max(0, Math.min(M.steps.length - 1, i)); drawMotion(); save(); }
-function mStop() { clearInterval(mTimer); mTimer = null; }
-function drawMotion() {
-  const ui = state.motionUi;
-  if (!M.examples.some(e => e.id === ui.example)) ui.example = M.examples[0].id;
-  if (!mHasBefore || !["after", "before", "compare"].includes(ui.view)) ui.view = "after";
-  ui.step = Math.max(0, Math.min(M.steps.length - 1, ui.step || 0));
-  if (!$("motion").dataset.built) mShell();
-  const lanes = ui.view === "compare" ? ["before", "after"] : [ui.view], stage = $("mStage");
-  for (const l of ["before", "after"]) if (!lanes.includes(l) && mLanes[l]) { mLanes[l].el.remove(); delete mLanes[l]; }
-  lanes.forEach((l, i) => { const L = mLane(l); if (stage.children[i] !== L.el) stage.insertBefore(L.el, stage.children[i] || null); });
-  lanes.forEach(l => mDrawLane(mLanes[l], mStates(l, ui.example)[ui.step]));
-  const ex = $("mExplain");
-  ex.className = "m-explain" + (lanes.length === 2 ? " two" : "");
-  ex.innerHTML = lanes.map(mCard).join("");
-  ex.querySelectorAll("[data-goto-node]").forEach(b => b.onclick = () => selectNode(b.dataset.gotoNode));
-  document.querySelectorAll("[data-ex]").forEach(b => b.classList.toggle("on", b.dataset.ex === ui.example));
-  document.querySelectorAll("[data-mview]").forEach(b => b.classList.toggle("on", b.dataset.mview === ui.view));
-  $("mCount").textContent = `step ${ui.step + 1} of ${M.steps.length}`;
-  $("mPrev").disabled = ui.step === 0; $("mNext").disabled = ui.step === M.steps.length - 1;
-  $("mScrub").value = ui.step;
-  $("mPlay").textContent = mTimer ? "❚❚" : "▶";
-}
-function setTab(tab) {
-  if (tab !== "motion") mStop();
-  state.tab = M ? tab : "review";
-  render(); save();
-}
-if (M) {
-  $("viewtabs").hidden = false;
-  document.querySelectorAll("#viewtabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
-  addEventListener("resize", () => { if (state.tab === "motion") drawMotion(); });
+  const row = (o, n) => {
+    const mark = (n && DATA.marks[`${f.key}.n:${n.n}`]) || (o && DATA.marks[`${f.key}.o:${o.o}`]) || "";
+    const label = Array.isArray(mark) ? `${byId[mark[0]].num} · ${LANE[mark[1]].toLowerCase()} ${mark[2] + 1}` : mark, first = label && label !== previous;
+    previous = label;
+    return `<div class="sr">${cell("o", o)}${cell("n", n)}<span class="go">${!first ? "" : Array.isArray(mark) ? `<button class="link" data-jump='${JSON.stringify(mark)}'>${label}</button>` : `<span title="${plain(mark)}">${mark}</span>`}</span></div>`;
+  };
+  for (let i = 0; i < f.lines.length;) {
+    const l = f.lines[i];
+    if (l.t === "hunk") { rows.push(`<div class="sr hunk">${esc(l.s)}</div>`); i++; continue; }
+    if (l.t === "ctx") { rows.push(row(l, l)); i++; continue; }
+    const del = [], add = [];
+    while (f.lines[i]?.t === "del") del.push(f.lines[i++]);
+    while (f.lines[i]?.t === "add") add.push(f.lines[i++]);
+    for (let k = 0; k < Math.max(del.length, add.length); k++) rows.push(row(del[k], add[k]));
+  }
+  const parts = [[f.shown, "shown in the story"], [f.folded, "folded away with a reason"], [f.small, "listed as small things"]].filter(p => p[0]);
+  $("#main").innerHTML = `<div class="jhead"><div><h2>${breakable(f.path.split("/").pop())}</h2><p>${esc(f.path)}</p><p>${count(f.changed, "changed line")}${parts.length ? ": " + parts.map(p => `${p[0].toLocaleString("en")} ${p[1]}`).join(", ") : ""}.</p></div><button data-story>← Back to ${nameOf(here())}</button></div>
+    <div class="split"><div class="sr top"><span></span><span>Before</span><span></span><span>Now</span><span>Told in</span></div>${rows.join("")}</div>`;
+  $("#main").scrollTop = 0;
 }
 
-// After a refresh (F5), come back to where you were.
-if (saved.at && saved.at.view === "node" && nodesById[saved.at.current]) selectNode(saved.at.current);
-else { if (saved.at && saved.at.view === "coverage") state.view = "coverage"; render(); }
-if (M && saved.tab === "motion") setTab("motion");
+/* ---- one place for clicks on things that are drawn again and again ---- */
+const CLICKS = {
+  close: closePop,
+  popback: () => { trail.pop(); showPop(); },
+  goback: goBack,
+  story: () => go(here()),
+  visit: e => visit(e.dataset.visit),
+  jump: e => jump(JSON.parse(e.dataset.jump)),
+  ask: () => copy(questionText(trail.at(-1)), "Copied. Paste it in chat and add your question."),
+  copy: e => { const block = e.closest(".cb"); copy(snippet(block, [...block.querySelectorAll(".cl")]), "Copied with file and line numbers"); },
+  fileAt: e => openFile(sources[e.dataset.fileAt.split(":")[0]].key, e.dataset.fileAt),
+  file: e => openFile(e.dataset.file),
+  peek: togglePeek,
+  ref: e => ask({ ref: +e.dataset.ref }, e),
+  line: e => { const [src, n] = e.dataset.line.split(":"); ask({ src, n: +n }, e); },
+  from: e => { each(".cl[hidden]", l => { if (l.parentElement === e.parentElement && +l.dataset.n >= +e.dataset.from && +l.dataset.n <= +e.dataset.to) l.hidden = false; }); e.remove(); },
+};
+const attribute = name => "data-" + name.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+document.addEventListener("click", ev => {
+  const inPop = !!ev.target.closest("#pop"), onButton = ev.target.closest("button");
+  if (String(getSelection()) && !inPop && !onButton) return;          // selecting code is not asking about it
+  for (const [name, act] of Object.entries(CLICKS)) {
+    const e = ev.target.closest(`[${attribute(name)}]`);
+    if (e) { if (!inPop && !["ref", "line"].includes(name)) closePop(); return act(e); }
+  }
+  if (!inPop) closePop();
+  if (pinned && !inPop) { pinned = null; light(null); }
+});
+
+/* ---- select code, copy it with its place ---- */
+const selectedBlock = () => { const s = getSelection(); return s.isCollapsed || !s.anchorNode ? null : s.anchorNode.parentElement?.closest(".cb"); };
+document.addEventListener("selectionchange", () => {
+  const b = $("#sel");
+  if (!selectedBlock()) { b.style.display = "none"; return; }
+  const r = getSelection().getRangeAt(0).getBoundingClientRect();
+  b.style.display = "block";
+  b.style.left = Math.max(8, Math.min(innerWidth - 180, r.left)) + "px";
+  b.style.top = Math.min(innerHeight - 44, r.bottom + 6) + "px";
+});
+$("#sel").onmousedown = e => {
+  e.preventDefault();
+  const block = selectedBlock(), rows = [...block.querySelectorAll(".cl")].filter(l => !l.hidden && getSelection().containsNode(l, true));
+  if (rows.length) copy(snippet(block, rows), "Copied with file and line numbers");
+  getSelection().removeAllRanges();
+};
+
+document.addEventListener("keydown", e => {
+  if (/TEXTAREA|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape") { if (!$("#pop").hidden) return closePop(); pinned = null; return light(null); }
+  if (S.file) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); next(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); next(-1); }
+});
+addEventListener("resize", () => { if (!S.file) { const lane = byId[S.j].lanes[S.lane]; drawStage(byId[S.j], lane, lane.steps[S.i]); light(lit); } });
+
+const themeNow = () => S.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+document.documentElement.dataset.theme = themeNow();
+$("#theme").onclick = () => { S.theme = themeNow() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = S.theme; save(); };
+$("#copyAll").onclick = () => copy(decisionsText(), "Decisions copied");
+$("#title").textContent = meta.title;
+$("#subject").textContent = meta.subject;
+$("#source").textContent = meta.source;
+$("#source").title = `Built ${meta.built}`;
+if (S.file) openFile(S.file); else go(here());
 </script>
 </body>
 </html>
