@@ -686,6 +686,7 @@ function togglePeek(link) {
   const d = document.createElement("div"); d.className = "peek"; d.dataset.for = key;
   d.innerHTML = b ? peekHtml(src, +a, +b) : peekHtml(src, a - 3, +a + 3, +a);
   if (row.tagName === "LI") row.append(d); else row.after(d);
+  placePop($("#pop"));                                    // it just grew, so it may have to move up to stay on the screen
   d.scrollIntoView({ block: "nearest" });
 }
 
